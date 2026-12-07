@@ -44,7 +44,7 @@ export function TravelTime({ routeId, direction, stops }: Props) {
     list.map((s) => ({ label: s.stopName, value: s.stopId }));
 
   return (
-    <Collapsible className='mb-2 shrink-0'>
+    <Collapsible className='mb-3 shrink-0'>
       <CollapsibleTrigger className='group flex w-full cursor-pointer items-center justify-between rounded-md px-1 py-1.5 text-sm text-muted-foreground hover:bg-muted'>
         <span className='flex items-center gap-1.5'>
           <Clock className='size-4' />
@@ -54,7 +54,7 @@ export function TravelTime({ routeId, direction, stops }: Props) {
       </CollapsibleTrigger>
 
       <CollapsibleContent>
-        <div className='space-y-2 pt-2'>
+        <div className='space-y-3 pt-3 pb-1'>
           <Select
             items={items(stops)}
             value={from}
@@ -95,7 +95,10 @@ export function TravelTime({ routeId, direction, stops }: Props) {
           </Select>
 
           {from && to && (
-            <p className='flex items-center gap-1.5 text-sm' aria-live='polite'>
+            <p
+              className='flex items-center gap-1.5 pt-1 text-sm'
+              aria-live='polite'
+            >
               <Clock className='size-4 text-muted-foreground' />
               {isLoading ? (
                 <span className='text-muted-foreground'>Calculando...</span>

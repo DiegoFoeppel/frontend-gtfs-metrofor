@@ -123,7 +123,7 @@ const ListContent = ({
           value={query}
           onValueChange={setQuery}
         />
-        <CommandList className='max-h-none flex-1'>
+        <CommandList className='max-h-none flex-1 touch-pan-y overscroll-contain'>
           <CommandEmpty>Nada encontrado.</CommandEmpty>
 
           {filteredRoutes.length > 0 && (

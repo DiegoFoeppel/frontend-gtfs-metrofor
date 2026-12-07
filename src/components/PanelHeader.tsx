@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "./ui/button";
+import { cn } from "cn";
 
 type Props = {
   title: string;
@@ -20,18 +21,10 @@ export function PanelHeader({
   backLabel = "Voltar",
 }: Props) {
   return (
-    <div className='flex shrink-0 items-center gap-2'>
-      <Button
-        variant='ghost'
-        size='icon'
-        onClick={onBack}
-        aria-label={backLabel}
-      >
-        <ArrowLeft />
-      </Button>
+    <div className='flex shrink-0 items-center gap-3'>
       <div
-        className='min-w-0 border-l-4 pl-2'
-        style={{ borderLeftColor: color ?? "transparent" }}
+        className={cn("min-w-0 flex-1", color && "border-l-4 pl-2")}
+        style={color ? { borderLeftColor: color } : undefined}
       >
         <h2 className='truncate text-lg leading-tight font-semibold'>
           {title}
@@ -40,6 +33,15 @@ export function PanelHeader({
           <p className='truncate text-sm text-muted-foreground'>{subtitle}</p>
         )}
       </div>
+      <Button
+        variant='ghost'
+        size='icon-lg'
+        onClick={onBack}
+        aria-label={backLabel}
+        className='size-10'
+      >
+        <ArrowLeft className='size-6' />
+      </Button>
     </div>
   );
 }
