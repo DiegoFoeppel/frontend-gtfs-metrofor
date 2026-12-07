@@ -53,3 +53,35 @@ export function hasServiceToday(date = new Date()): boolean {
   }).format(date);
   return !NO_SERVICE_WEEKDAYS.includes(WEEKDAYS.indexOf(name));
 }
+
+/** Data "YYYY-MM-DD" no fuso de Fortaleza. */
+export function todayISO(date = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: TIME_ZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(date);
+}
+
+/** Soma dias a uma data "YYYY-MM-DD" (meio-dia UTC evita virada por fuso). */
+export function addDays(iso: string, days: number): string {
+  const d = new Date(`${iso}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+/** Há operação nessa data ("YYYY-MM-DD")? Mesma regra de hasServiceToday. */
+export function hasServiceOn(iso: string): boolean {
+  return !NO_SERVICE_WEEKDAYS.includes(new Date(`${iso}T12:00:00Z`).getUTCDay());
+}
+
+/** "domingo, 07/12" */
+export function formatDateLabel(iso: string): string {
+  return new Intl.DateTimeFormat("pt-BR", {
+    timeZone: "UTC",
+    weekday: "long",
+    day: "2-digit",
+    month: "2-digit",
+  }).format(new Date(`${iso}T12:00:00Z`));
+}

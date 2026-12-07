@@ -7,7 +7,8 @@ import { LineItinerary } from "./LineItinerary";
 import { TravelTime } from "./TravelTime";
 import { FullScreenLoader } from "./Loading";
 import { PanelHeader } from "./PanelHeader";
-import { hasServiceToday } from "@/lib/time";
+import { useServiceDate } from "@/hooks/useServiceDate";
+import { DateSelector } from "./DateSelector";
 import type { LineInfoProps, LineStopsResponse, StopTimetables } from "@/types";
 
 const LineInfo = ({ line, clearLine }: LineInfoProps) => {
@@ -21,9 +22,28 @@ const LineInfo = ({ line, clearLine }: LineInfoProps) => {
   const stops = data?.stops ?? [];
   const activeStopId = selectedStopId ?? stops[0]?.stopId ?? null;
 
-  const timetableQuery = useStopsTimetables(activeStopId, direction);
-  const timetable = timetableQuery.data as StopTimetables | undefined;
-  const departures = timetable?.nextDepartures ?? [];
+  const service = useServiceDate();
+
+  // Hoje: "próximos" calculados pela API a partir de agora (por sentido).
+  const nextQuery = useStopsTimetables(
+    service.isToday ? activeStopId : null,
+    direction,
+  );
+  // Outro dia: primeiras partidas da grade completa da parada (mesma consulta da tela
+  // da estação, sem directionId); a API não recebe data.
+  const gridQuery = useStopsTimetables(
+    service.isToday ? null : activeStopId,
+  );
+
+  const departures = service.isToday
+    ? ((nextQuery.data as StopTimetables | undefined)?.nextDepartures ?? [])
+    : ((gridQuery.data as StopTimetables | undefined)?.timetables
+        ?.find((g) => g.directionId === direction)
+        ?.horarios.slice(0, 3)
+        .map((h) => h.slice(0, 5)) ?? []);
+  const loadingDepartures = service.isToday
+    ? nextQuery.isLoading
+    : gridQuery.isLoading;
 
   const handleDirectionChange = (value: string) => {
     setDirection(Number(value));
@@ -79,6 +99,13 @@ const LineInfo = ({ line, clearLine }: LineInfoProps) => {
     <div className='flex min-h-0 flex-1 flex-col'>
       {header}
 
+      <div className='my-3'>
+        <DateSelector
+          date={service.date}
+          onChange={service.setDate}
+        />
+      </div>
+
       {directions.length > 0 && (
         <SelectDemo
           direction={direction}
@@ -106,8 +133,9 @@ const LineInfo = ({ line, clearLine }: LineInfoProps) => {
         onStopClick={setSelectedStopId}
         departures={departures}
         activeStopId={activeStopId}
-        loadingDepartures={timetableQuery.isLoading}
-        noService={!hasServiceToday()}
+        loadingDepartures={loadingDepartures}
+        noService={!service.hasService}
+        isToday={service.isToday}
       />
     </div>
   );

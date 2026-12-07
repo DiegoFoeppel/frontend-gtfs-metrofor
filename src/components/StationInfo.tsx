@@ -5,7 +5,9 @@ import { useStopsTimetables } from "@/hooks/stops";
 import { useDelayedLoading } from "@/hooks/useDelayedLoading";
 import type { Stop, StopTimetables, Timetable } from "@/types";
 import { useNowMinutes } from "@/hooks/useNow";
-import { formatEta, hasServiceToday, nextTrain, toMinutes } from "@/lib/time";
+import { formatEta, nextTrain, toMinutes } from "@/lib/time";
+import { useServiceDate } from "@/hooks/useServiceDate";
+import { DateSelector } from "./DateSelector";
 import { cn } from "cn";
 import {
   Collapsible,
@@ -22,6 +24,7 @@ export const StopContent = ({ stop, clearStop }: Props) => {
   const data = query.data as StopTimetables | undefined;
   const showLoader = useDelayedLoading(isLoading, 200);
   const now = useNowMinutes();
+  const service = useServiceDate();
   const timetables = data?.timetables ?? [];
 
   const header = (
@@ -50,7 +53,7 @@ export const StopContent = ({ stop, clearStop }: Props) => {
         </Button>
       </div>
     );
-  } else if (!hasServiceToday()) {
+  } else if (!service.hasService) {
     body = (
       <p className='py-6 text-center text-sm text-muted-foreground'>
         Não há operação aos domingos.
@@ -62,32 +65,41 @@ export const StopContent = ({ stop, clearStop }: Props) => {
   } else if (timetables.length === 0) {
     body = (
       <p className='py-6 text-center text-sm text-muted-foreground'>
-        Nenhum horário previsto para esta estação hoje.
+        Nenhum horário previsto para esta estação{" "}
+        {service.isToday ? "hoje" : "neste dia"}.
       </p>
     );
   } else {
     body = (
-      <div className='min-h-0 flex-1 overflow-y-auto scrollbar-none'>
+      <div className='min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-contain scrollbar-none'>
         {timetables.map((group: Timetable) => {
-          const next = nextTrain(group.horarios, now);
+          // Em outro dia "agora" não se aplica: mostra a primeira partida e não esmaece nada.
+          const first = group.horarios[0];
+          const next = service.isToday
+            ? nextTrain(group.horarios, now)
+            : first
+              ? { time: first, inMinutes: 0 }
+              : null;
           return (
             <section
               key={group.directionId}
-              className='mb-3 rounded-lg border p-3'
+              className='mb-7'
             >
-              <h3 className='flex items-center gap-1.5 text-sm font-medium'>
-                <TrainFront className='size-4 text-muted-foreground' />
+              <h3 className='flex items-center gap-2 text-base font-semibold'>
+                <TrainFront className='size-5 text-muted-foreground' />
                 Sentido {group.sentido}
               </h3>
-              <p className='mt-1.5 flex items-center gap-1.5 text-sm'>
+              <p className='mt-2 flex items-center gap-2 text-sm'>
                 <Clock className='size-4 text-muted-foreground' />
                 {next ? (
                   <>
-                    <span className='font-semibold tabular-nums'>
+                    <span className='font-medium tabular-nums'>
                       {next.time.slice(0, 5)}
                     </span>
                     <span className='text-muted-foreground'>
-                      · {formatEta(next.inMinutes)}
+                      {service.isToday
+                        ? `· ${formatEta(next.inMinutes)}`
+                        : "· primeira partida"}
                     </span>
                   </>
                 ) : (
@@ -97,19 +109,20 @@ export const StopContent = ({ stop, clearStop }: Props) => {
                 )}
               </p>
 
-              <Collapsible defaultOpen className='mt-2'>
+              <Collapsible defaultOpen className='mt-4'>
                 <CollapsibleTrigger className='group flex w-full cursor-pointer items-center justify-between rounded-md px-1 py-1.5 text-sm text-muted-foreground hover:bg-muted'>
                   Grade do dia
                   <ChevronDown className='size-4 transition-transform group-data-panel-open:rotate-180' />
                 </CollapsibleTrigger>
                 <CollapsibleContent>
-                  <div className='grid grid-cols-4 gap-2 pt-2 text-center'>
+                  <div className='grid grid-cols-4 gap-2 pt-3 text-center'>
                     {group.horarios.map((hora) => (
                       <p
                         key={hora}
                         className={cn(
                           'rounded-md border p-1.5 text-sm tabular-nums',
-                          toMinutes(hora) < now &&
+                          service.isToday &&
+                            toMinutes(hora) < now &&
                             'text-muted-foreground opacity-50',
                           hora === next?.time &&
                             'border-primary font-semibold',
@@ -129,8 +142,12 @@ export const StopContent = ({ stop, clearStop }: Props) => {
   }
 
   return (
-    <div className='flex min-h-0 flex-1 flex-col gap-2'>
+    <div className='flex min-h-0 flex-1 flex-col gap-4'>
       {header}
+      <DateSelector
+        date={service.date}
+        onChange={service.setDate}
+      />
       {body}
     </div>
   );

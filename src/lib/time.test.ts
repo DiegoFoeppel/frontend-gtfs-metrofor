@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
+  addDays,
   formatEta,
+  hasServiceOn,
   hasServiceToday,
   nextTrain,
   nowMinutes,
   toMinutes,
+  todayISO,
 } from "./time";
 
 // Fortaleza é UTC-3 o ano todo (sem horário de verão).
@@ -94,5 +97,23 @@ describe("hasServiceToday", () => {
   it("considera o dia em Fortaleza, não em UTC", () => {
     // 01:00 UTC de segunda = 22:00 de domingo em Fortaleza
     expect(hasServiceToday(at("2026-03-09T01:00:00Z"))).toBe(false);
+  });
+});
+
+describe("datas de consulta", () => {
+  it("todayISO usa o fuso de Fortaleza", () => {
+    // 01:00 UTC de segunda = 22:00 de domingo em Fortaleza
+    expect(todayISO(at("2026-03-09T01:00:00Z"))).toBe("2026-03-08");
+  });
+
+  it("addDays atravessa mês e ano", () => {
+    expect(addDays("2026-12-31", 1)).toBe("2027-01-01");
+    expect(addDays("2026-03-01", -1)).toBe("2026-02-28");
+  });
+
+  it("hasServiceOn: domingo sem operação, demais dias com", () => {
+    expect(hasServiceOn("2026-03-08")).toBe(false); // dom
+    expect(hasServiceOn("2026-03-09")).toBe(true); // seg
+    expect(hasServiceOn("2026-03-14")).toBe(true); // sáb
   });
 });

@@ -9,6 +9,7 @@ type Props = {
   activeStopId: string | null;
   loadingDepartures: boolean;
   noService?: boolean;
+  isToday?: boolean;
 };
 
 export function LineItinerary({
@@ -19,9 +20,10 @@ export function LineItinerary({
   activeStopId,
   loadingDepartures,
   noService = false,
+  isToday = true,
 }: Props) {
   return (
-    <ol className='relative min-h-0 flex-1 overflow-y-auto scrollbar-none'>
+    <ol className='relative min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-contain scrollbar-none'>
       {stops.map((stop, i) => {
         const first = i === 0;
         const last = i === stops.length - 1;
@@ -66,8 +68,13 @@ export function LineItinerary({
                     Código {stop.stopCode}
                   </span>
                   <div className='flex flex-wrap items-center gap-x-2 gap-y-1'>
-                    <span className='text-muted-foreground'>Próximos:</span>
-                    {loadingDepartures ? (
+                    <span className='text-muted-foreground'>
+                      {isToday ? "Próximos:" : "Primeiros:"}
+                    </span>
+                    {noService ? (
+                      // Prioridade sobre as partidas: a API devolve horários mesmo no domingo.
+                      <span>Sem operação aos domingos</span>
+                    ) : loadingDepartures ? (
                       <span>...</span>
                     ) : departures.length > 0 ? (
                       departures.map((h) => (
@@ -76,7 +83,7 @@ export function LineItinerary({
                         </span>
                       ))
                     ) : (
-                      <span>{noService ? 'Sem operação aos domingos' : 'Sem mais partidas hoje'}</span>
+                      <span>{isToday ? 'Sem mais partidas hoje' : 'Sem partidas neste dia'}</span>
                     )}
                   </div>
                 </div>
