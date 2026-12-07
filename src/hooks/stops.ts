@@ -1,4 +1,4 @@
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { getStops, getStopTimetables } from "@/services/stopsService";
 
 export const useStops = () =>
@@ -12,8 +12,8 @@ export const useStopsTimetables = (
     queryKey: ["stops-timetable", stopId, directionId],
     queryFn: () => getStopTimetables(stopId!, directionId),
     enabled: !!stopId,
-    // Mantém os horários anteriores visíveis até os novos chegarem (zero flicker!)
-    placeholderData: keepPreviousData,
+    // Sem keepPreviousData: ele exibia os horários da parada anterior (como se
+    // fossem da nova) até a primeira busca terminar.
     // Dados de GTFS estático não mudam a cada segundo: evita refetch desnecessário
     staleTime: 1000 * 60 * 5, // 5 minutos
   });
