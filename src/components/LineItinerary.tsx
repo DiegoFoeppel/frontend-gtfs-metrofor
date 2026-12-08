@@ -1,4 +1,5 @@
 import { TramFrontIcon } from "lucide-react";
+import { formatEta, toMinutes } from "@/lib/time";
 import type { TrainPosition } from "@/lib/trains";
 import type { Stop } from "@/types";
 import { cn } from "cn";
@@ -10,6 +11,9 @@ type Props = {
   departures: string[];
   activeStopId: string | null;
   loadingDepartures: boolean;
+  departuresError?: boolean;
+  /** Minutos desde a meia-noite (Fortaleza). */
+  now: number;
   noService?: boolean;
   isToday?: boolean;
   trains?: TrainPosition[];
@@ -22,10 +26,14 @@ export function LineItinerary({
   departures,
   activeStopId,
   loadingDepartures,
+  departuresError = false,
+  now,
   noService = false,
   isToday = true,
   trains = [],
 }: Props) {
+  const [next, ...later] = departures;
+
   return (
     <ol className='relative min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-contain scrollbar-none'>
       {stops.map((stop, i) => {
@@ -63,36 +71,72 @@ export function LineItinerary({
               aria-current={active ? "true" : undefined}
               className='w-full cursor-pointer rounded-md py-2.5 pr-2 pl-8 text-left hover:bg-muted'
             >
-              <span
-                className={cn("block text-base", terminal && "font-semibold")}
-              >
-                {stop.stopName}
+              <span className='flex items-center justify-between gap-2'>
+                <span className={cn("text-base", terminal && "font-semibold")}>
+                  {stop.stopName}
+                </span>
+                {active && (
+                  <span
+                    className='shrink-0 rounded border px-1.5 text-xs text-muted-foreground'
+                    title='Código da estação'
+                  >
+                    <span className='sr-only'>Código </span>
+                    {stop.stopCode}
+                  </span>
+                )}
               </span>
 
               {active && (
-                <div className='mt-1 text-sm'>
-                  <span className='text-xs text-muted-foreground'>
-                    Código {stop.stopCode}
-                  </span>
-                  <div className='flex flex-wrap items-center gap-x-2 gap-y-1'>
-                    <span className='text-muted-foreground'>
-                      {isToday ? "Próximos:" : "Primeiros:"}
-                    </span>
-                    {noService ? (
-                      // Prioridade sobre as partidas: a API devolve horários mesmo no domingo.
-                      <span>Sem operação aos domingos</span>
-                    ) : loadingDepartures ? (
-                      <span>...</span>
-                    ) : departures.length > 0 ? (
-                      departures.map((h) => (
-                        <span key={h} className='font-medium tabular-nums'>
-                          {h}
+                <div className='mt-2 text-sm'>
+                  {noService ? (
+                    // Prioridade sobre as partidas: há horários na grade mesmo no domingo.
+                    <span>Sem operação aos domingos</span>
+                  ) : loadingDepartures ? (
+                    <span>...</span>
+                  ) : departuresError ? (
+                    <span>Horários indisponíveis</span>
+                  ) : next ? (
+                    <>
+                      <div className='rounded-md border border-primary px-3 py-2'>
+                        <span className='block text-xs text-muted-foreground'>
+                          {isToday ? "Próximo trem" : "Primeira partida"}
                         </span>
-                      ))
-                    ) : (
-                      <span>{isToday ? 'Sem mais partidas hoje' : 'Sem partidas neste dia'}</span>
-                    )}
-                  </div>
+                        <span className='flex items-baseline justify-between gap-2'>
+                          <span className='text-2xl font-semibold tabular-nums'>
+                            {next}
+                          </span>
+                          {isToday && (
+                            <span className='font-medium'>
+                              {formatEta(toMinutes(next) - now)}
+                            </span>
+                          )}
+                        </span>
+                      </div>
+                      {later.length > 0 && (
+                        <>
+                          <span className='mt-2 mb-1 block text-xs text-muted-foreground'>
+                            Depois
+                          </span>
+                          <div className='grid grid-cols-4 gap-1.5 text-center'>
+                            {later.map((h) => (
+                              <span
+                                key={h}
+                                className='rounded-md bg-muted py-1 tabular-nums'
+                              >
+                                {h}
+                              </span>
+                            ))}
+                          </div>
+                        </>
+                      )}
+                    </>
+                  ) : (
+                    <span>
+                      {isToday
+                        ? "Sem mais partidas hoje"
+                        : "Sem partidas neste dia"}
+                    </span>
+                  )}
                 </div>
               )}
             </button>

@@ -10,6 +10,7 @@ import { PanelHeader } from "./PanelHeader";
 import { LineSummary } from "./LineSummary";
 import { useNowMinutes } from "@/hooks/useNow";
 import { estimateTrains } from "@/lib/trains";
+import { toMinutes } from "@/lib/time";
 import { useServiceDate } from "@/hooks/useServiceDate";
 import { DateSelector } from "./DateSelector";
 import type { LineInfoProps, LineStopsResponse, StopTimetables } from "@/types";
@@ -27,12 +28,6 @@ const LineInfo = ({ line, clearLine }: LineInfoProps) => {
 
   const service = useServiceDate();
 
-  // Hoje: "próximos" calculados pela API a partir de agora (por sentido).
-  const nextQuery = useStopsTimetables(
-    service.isToday ? activeStopId : null,
-    direction,
-    line.properties.routeId,
-  );
   // Outro dia: primeiras partidas da grade completa da parada (mesma consulta da tela
   // da estação, sem directionId); a API não recebe data.
   const gridQuery = useStopsTimetables(
@@ -41,27 +36,39 @@ const LineInfo = ({ line, clearLine }: LineInfoProps) => {
     line.properties.routeId,
   );
 
-  const departures = service.isToday
-    ? ((nextQuery.data as StopTimetables | undefined)?.nextDepartures ?? [])
-    : ((gridQuery.data as StopTimetables | undefined)?.timetables
-        ?.find((g) => g.directionId === direction)
-        ?.horarios.slice(0, 3)
-        .map((h) => h.slice(0, 5)) ?? []);
-  const loadingDepartures = service.isToday
-    ? nextQuery.isLoading
-    : gridQuery.isLoading;
-
   const now = useNowMinutes();
-  const { data: trips } = useRouteTrips(
+  const tripsQuery = useRouteTrips(
     line.properties.routeId,
     direction,
     service.date,
     service.isToday && service.hasService,
   );
+  const trips = tripsQuery.data;
   const trains =
     trips && service.isToday && service.hasService
       ? estimateTrains(trips, now)
       : null;
+
+  // Hoje: saem das viagens já carregadas, então avançam com o relógio.
+  const departures = service.isToday
+    ? [
+        ...new Set(
+          (trips ?? [])
+            .flatMap((t) => t.stopTimes)
+            .filter(
+              (s) =>
+                s.stopId === activeStopId && toMinutes(s.departure) >= now,
+            )
+            .map((s) => s.departure.slice(0, 5)),
+        ),
+      ]
+        .sort()
+        .slice(0, 5)
+    : ((gridQuery.data as StopTimetables | undefined)?.timetables
+        ?.find((g) => g.directionId === direction)
+        ?.horarios.slice(0, 5)
+        .map((h) => h.slice(0, 5)) ?? []);
+  const departuresQuery = service.isToday ? tripsQuery : gridQuery;
 
   const handleDirectionChange = (value: string) => {
     setDirection(Number(value));
@@ -160,7 +167,9 @@ const LineInfo = ({ line, clearLine }: LineInfoProps) => {
         onStopClick={setSelectedStopId}
         departures={departures}
         activeStopId={activeStopId}
-        loadingDepartures={loadingDepartures}
+        loadingDepartures={departuresQuery.isLoading}
+        departuresError={departuresQuery.isError}
+        now={now}
         noService={!service.hasService}
         isToday={service.isToday}
       />
