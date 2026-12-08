@@ -65,15 +65,15 @@ describe("ListContent", () => {
 
   it("mostra Metrô ou VLT conforme o tipo da linha", () => {
     setup({ routes: [route("1", "Linha Sul", "1"), { ...route("7", "Vlt X", "1"), properties: { ...route("7", "Vlt X", "1").properties, type: 0 } }] });
-    expect(screen.getByText(/Metrô - Linha Sul desc/)).toBeInTheDocument();
-    expect(screen.getByText(/VLT - Vlt X desc/)).toBeInTheDocument();
+    expect(screen.getByText("Metrô")).toBeInTheDocument();
+    expect(screen.getByText("VLT")).toBeInTheDocument();
   });
 
   it("mostra a quantidade de estações da linha", () => {
     const sul = route("1", "Linha Sul", "1");
     sul.properties.stopCount = 20;
     setup({ routes: [sul] });
-    expect(screen.getByText(/Linha Sul desc · 20 estações/)).toBeInTheDocument();
+    expect(screen.getByText("20 estações")).toBeInTheDocument();
   });
 
   it("filtra linhas pela busca, ignorando acentos e maiúsculas", async () => {

@@ -7,6 +7,7 @@ import { LineItinerary } from "./LineItinerary";
 import { TravelTime } from "./TravelTime";
 import { FullScreenLoader } from "./Loading";
 import { PanelHeader } from "./PanelHeader";
+import { LineSummary } from "./LineSummary";
 import { useNowMinutes } from "@/hooks/useNow";
 import { estimateTrains } from "@/lib/trains";
 import { useServiceDate } from "@/hooks/useServiceDate";
@@ -72,11 +73,7 @@ const LineInfo = ({ line, clearLine }: LineInfoProps) => {
   const header = (
     <PanelHeader
       title={line.properties.name}
-      subtitle={
-        stops.length > 0
-          ? `${line.properties.description} · ${stops.length} estações`
-          : line.properties.description
-      }
+      subtitle={<LineSummary line={line} />}
       color={color}
       onBack={clearLine}
       backLabel='Voltar para a lista'

@@ -20,6 +20,7 @@ import {
   CommandItem,
   CommandList,
 } from "./ui/command";
+import { LineSummary } from "./LineSummary";
 import type { City, CompleteRoute, Stop } from "@/types";
 
 const normalize = (s: string) =>
@@ -142,13 +143,7 @@ const ListContent = ({
                   <div className='flex flex-col'>
                     <span>{r.properties.name}</span>
 
-                    <span className='text-xs text-muted-foreground'>
-                      {r.properties.type ? "Metrô" : "VLT"} -{" "}
-                      {r.properties.description}
-                      {r.properties.stopCount
-                        ? ` · ${r.properties.stopCount} estações`
-                        : null}
-                    </span>
+                    <LineSummary line={r} />
                   </div>
                 </CommandItem>
               ))}
