@@ -32,6 +32,7 @@ type Props = {
   city: City;
   routes: CompleteRoute[];
   stops: Stop[];
+  stopCounts?: Record<string, number>;
   onSelectRoute: (line: CompleteRoute) => void;
   onSelectStop: (stop: Stop) => void;
   onCityChange: (city: City) => void;
@@ -41,6 +42,7 @@ const ListContent = ({
   city,
   routes,
   stops,
+  stopCounts = {},
   onSelectRoute,
   onSelectStop,
   onCityChange,
@@ -145,6 +147,8 @@ const ListContent = ({
                     <span className='text-xs text-muted-foreground'>
                       {r.properties.type ? "Metrô" : "VLT"} -{" "}
                       {r.properties.description}
+                      {stopCounts[r.properties.routeId] &&
+                        ` · ${stopCounts[r.properties.routeId]} estações`}
                     </span>
                   </div>
                 </CommandItem>

@@ -69,6 +69,11 @@ describe("ListContent", () => {
     expect(screen.getByText(/VLT - Vlt X desc/)).toBeInTheDocument();
   });
 
+  it("mostra a quantidade de estações da linha", () => {
+    setup({ stopCounts: { "1": 20 } });
+    expect(screen.getByText(/Linha Sul desc · 20 estações/)).toBeInTheDocument();
+  });
+
   it("filtra linhas pela busca, ignorando acentos e maiúsculas", async () => {
     setup();
     await userEvent.type(screen.getByPlaceholderText(/buscar/i), "OESTE");

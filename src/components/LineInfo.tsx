@@ -55,7 +55,11 @@ const LineInfo = ({ line, clearLine }: LineInfoProps) => {
   const header = (
     <PanelHeader
       title={line.properties.name}
-      subtitle={line.properties.description}
+      subtitle={
+        stops.length > 0
+          ? `${line.properties.description} · ${stops.length} estações`
+          : line.properties.description
+      }
       color={color}
       onBack={clearLine}
       backLabel='Voltar para a lista'
