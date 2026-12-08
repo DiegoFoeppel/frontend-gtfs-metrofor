@@ -79,25 +79,33 @@ const ListContent = ({
 
   return (
     <>
-      <Select
-        items={selectCities}
-        value={city}
-        onValueChange={(v) => v && onCityChange(v as City)}
-      >
-        <SelectTrigger className='w-full' aria-label='Cidade'>
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectGroup>
-            <SelectLabel>Cidade</SelectLabel>
-            {selectCities.map((item) => (
-              <SelectItem key={item.id} value={item.value}>
-                {item.label}
-              </SelectItem>
-            ))}
-          </SelectGroup>
-        </SelectContent>
-      </Select>
+      <div className='space-y-1.5'>
+        <span
+          id='city-label'
+          className='block text-xs font-medium text-muted-foreground'
+        >
+          Escolher cidade
+        </span>
+        <Select
+          items={selectCities}
+          value={city}
+          onValueChange={(v) => v && onCityChange(v as City)}
+        >
+          <SelectTrigger className='w-full' aria-labelledby='city-label'>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectGroup>
+              <SelectLabel>Cidade</SelectLabel>
+              {selectCities.map((item) => (
+                <SelectItem key={item.id} value={item.value}>
+                  {item.label}
+                </SelectItem>
+              ))}
+            </SelectGroup>
+          </SelectContent>
+        </Select>
+      </div>
 
       <div className='space-y-1'>
         <Button
