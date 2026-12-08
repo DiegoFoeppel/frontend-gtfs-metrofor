@@ -18,8 +18,8 @@ const stop: Stop = {
 };
 
 const timetables = [
-  { directionId: 0, sentido: "Carlito Benevides", horarios: ["11:50", "12:10", "12:30"] },
-  { directionId: 1, sentido: "Chico da Silva", horarios: ["11:00"] },
+  { routeId: "1", directionId: 0, sentido: "Carlito Benevides", horarios: ["11:50", "12:10", "12:30"] },
+  { routeId: "1", directionId: 1, sentido: "Chico da Silva", horarios: ["11:00"] },
 ];
 
 const ready = (data: unknown) => ({

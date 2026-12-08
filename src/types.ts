@@ -30,6 +30,7 @@ export type Route = {
 };
 
 export type Timetable = {
+  routeId: string;
   directionId: number;
   sentido: string;
   horarios: string[];

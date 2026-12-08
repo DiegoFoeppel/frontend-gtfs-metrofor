@@ -82,7 +82,7 @@ export const StopContent = ({ stop, clearStop }: Props) => {
               : null;
           return (
             <section
-              key={group.directionId}
+              key={`${group.routeId}-${group.directionId}`}
               className='mb-7'
             >
               <h3 className='flex items-center gap-2 text-base font-semibold'>

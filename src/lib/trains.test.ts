@@ -34,8 +34,8 @@ describe("estimateTrains", () => {
 describe("pickHorarios", () => {
   it("usa o nome do sentido em parada compartilhada por duas linhas", () => {
     const groups = [
-      { directionId: 0, sentido: "Cohab III", horarios: ["06:00"] },
-      { directionId: 0, sentido: "Cohab II", horarios: ["07:00"] },
+      { routeId: "4", directionId: 0, sentido: "Cohab III", horarios: ["06:00"] },
+      { routeId: "4", directionId: 0, sentido: "Cohab II", horarios: ["07:00"] },
     ];
     expect(pickHorarios(groups, 0, " Cohab II")).toEqual(["07:00"]);
   });
