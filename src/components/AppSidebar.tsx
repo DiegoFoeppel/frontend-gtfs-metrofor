@@ -65,17 +65,24 @@ const AppSidebar = ({ open, onOpenChange, ...content }: Props) => {
         showSwipeHandle
         snapPoints={SNAP_POINTS}
         snapPoint={snap}
+        // Um gesto = um ponto: sem isso, um arrasto rápido pulava do topo ao rodapé.
+        snapToSequentialPoints
         onSnapPointChange={(next) => {
           setSnap(next);
           setPrevOpen(next !== PEEK);
           onOpenChange(next !== PEEK);
         }}
       >
-        <DrawerContent aria-label='Linhas e estações' className='shadow-2xl'>
+        <DrawerContent aria-label='Linhas e estações' className='shadow-2xl [&_[data-slot=drawer-swipe-handle]]:h-7! [&_[data-slot=drawer-swipe-handle]]:items-center!'>
           <DrawerTitle className='sr-only'>Linhas e estações</DrawerTitle>
           {/* O popup tem 100dvh; só a parte acima do offset do snap é visível. */}
           <div
-            className='flex min-h-0 flex-col gap-3 px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]'
+            // Só a tela cheia rola as listas; antes disso, arrastar sobre elas move o painel.
+            className={cn(
+              'flex min-h-0 flex-col gap-3 px-4 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))]',
+              snap !== FULL &&
+                '[&_.touch-pan-y]:touch-none! [&_.touch-pan-y]:overflow-hidden!',
+            )}
             style={{ height: "calc(100dvh - var(--drawer-snap-point-offset, 0px) - 0.75rem)" }}
           >
             {body}
