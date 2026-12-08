@@ -1,12 +1,14 @@
 import { useState } from "react";
 import { Button } from "./ui/button";
 import { useStopsByRouteId } from "@/hooks/routes";
-import { useStopsTimetables } from "@/hooks/stops";
+import { useLineTimetables, useStopsTimetables } from "@/hooks/stops";
 import { SelectDemo } from "./SelectDirection";
 import { LineItinerary } from "./LineItinerary";
 import { TravelTime } from "./TravelTime";
 import { FullScreenLoader } from "./Loading";
 import { PanelHeader } from "./PanelHeader";
+import { useNowMinutes } from "@/hooks/useNow";
+import { estimateTrains } from "@/lib/trains";
 import { useServiceDate } from "@/hooks/useServiceDate";
 import { DateSelector } from "./DateSelector";
 import type { LineInfoProps, LineStopsResponse, StopTimetables } from "@/types";
@@ -44,6 +46,15 @@ const LineInfo = ({ line, clearLine }: LineInfoProps) => {
   const loadingDepartures = service.isToday
     ? nextQuery.isLoading
     : gridQuery.isLoading;
+
+  const now = useNowMinutes();
+  const lineTimetables = useLineTimetables(
+    stops,
+    direction,
+    data?.directions.find((d) => d.id === direction)?.label,
+    service.isToday && service.hasService,
+  );
+  const trains = lineTimetables ? estimateTrains(lineTimetables, now) : null;
 
   const handleDirectionChange = (value: string) => {
     setDirection(Number(value));
@@ -131,7 +142,16 @@ const LineInfo = ({ line, clearLine }: LineInfoProps) => {
       />
 
 
+      {trains && (
+        <p className='mb-1 text-xs text-muted-foreground'>
+          {trains.length > 0
+            ? "Posição dos trens estimada pelos horários, não é em tempo real."
+            : "Nenhum trem em viagem neste sentido agora."}
+        </p>
+      )}
+
       <LineItinerary
+        trains={trains ?? []}
         stops={stops}
         color={color}
         onStopClick={setSelectedStopId}

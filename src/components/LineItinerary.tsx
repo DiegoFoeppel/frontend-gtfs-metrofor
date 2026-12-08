@@ -1,3 +1,5 @@
+import { TramFrontIcon } from "lucide-react";
+import type { TrainPosition } from "@/lib/trains";
 import type { Stop } from "@/types";
 import { cn } from "cn";
 
@@ -10,6 +12,7 @@ type Props = {
   loadingDepartures: boolean;
   noService?: boolean;
   isToday?: boolean;
+  trains?: TrainPosition[];
 };
 
 export function LineItinerary({
@@ -21,6 +24,7 @@ export function LineItinerary({
   loadingDepartures,
   noService = false,
   isToday = true,
+  trains = [],
 }: Props) {
   return (
     <ol className='relative min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-contain scrollbar-none'>
@@ -29,6 +33,9 @@ export function LineItinerary({
         const last = i === stops.length - 1;
         const terminal = first || last;
         const active = activeStopId === stop.stopId;
+
+        // Trens parados aqui ou a caminho da próxima parada.
+        const here = trains.filter((t) => t.stopIndex === i);
 
         return (
           <li key={stop.stopId} className='relative'>
@@ -89,6 +96,23 @@ export function LineItinerary({
                 </div>
               )}
             </button>
+
+            {here.map((train) => (
+              <p
+                key={train.departure}
+                className='relative flex items-center py-1.5 pr-2 pl-8 text-sm'
+              >
+                <span
+                  className='absolute left-[11px] z-10 flex size-5.5 -translate-x-1/2 items-center justify-center rounded-full bg-foreground text-background'
+                  aria-hidden
+                >
+                  <TramFrontIcon className='size-3.5' />
+                </span>
+                {train.sinceMinutes === 0
+                  ? `Trem em ${stop.stopName} agora`
+                  : `Trem passou de ${stop.stopName} há ${train.sinceMinutes} min, indo para ${stops[i + 1]?.stopName} (chega em ${train.nextInMinutes} min)`}
+              </p>
+            ))}
           </li>
         );
       })}
