@@ -97,21 +97,19 @@ export function LineItinerary({
                     <span>Horários indisponíveis</span>
                   ) : next ? (
                     <>
-                      <div className='rounded-md border border-primary px-3 py-2'>
-                        <span className='block text-xs text-muted-foreground'>
-                          {isToday ? "Próximo trem" : "Primeira partida"}
+                      <p className='flex flex-wrap items-baseline gap-x-2'>
+                        <span className='text-muted-foreground'>
+                          {isToday ? "Próximo:" : "Primeira partida:"}
                         </span>
-                        <span className='flex items-baseline justify-between gap-2'>
-                          <span className='text-2xl font-semibold tabular-nums'>
-                            {next}
+                        <span className='text-base font-semibold tabular-nums'>
+                          {next}
+                        </span>
+                        {isToday && (
+                          <span className='font-medium'>
+                            · {formatEta(toMinutes(next) - now)}
                           </span>
-                          {isToday && (
-                            <span className='font-medium'>
-                              {formatEta(toMinutes(next) - now)}
-                            </span>
-                          )}
-                        </span>
-                      </div>
+                        )}
+                      </p>
                       {later.length > 0 && (
                         <>
                           <span className='mt-2 mb-1 block text-xs text-muted-foreground'>
@@ -121,7 +119,7 @@ export function LineItinerary({
                             {later.map((h) => (
                               <span
                                 key={h}
-                                className='rounded-md bg-muted py-1 tabular-nums'
+                                className='rounded-md bg-muted py-1 text-muted-foreground tabular-nums'
                               >
                                 {h}
                               </span>
