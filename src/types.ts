@@ -36,6 +36,11 @@ export type Timetable = {
   horarios: string[];
 };
 
+export type Trip = {
+  tripId: string;
+  stopTimes: { stopId: string; arrival: string; departure: string }[];
+};
+
 export type City = "fortaleza" | "sobral" | "cariri";
 
 export type Direction = {

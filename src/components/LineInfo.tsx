@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Button } from "./ui/button";
-import { useStopsByRouteId } from "@/hooks/routes";
-import { useLineTimetables, useStopsTimetables } from "@/hooks/stops";
+import { useRouteTrips, useStopsByRouteId } from "@/hooks/routes";
+import { useStopsTimetables } from "@/hooks/stops";
 import { SelectDemo } from "./SelectDirection";
 import { LineItinerary } from "./LineItinerary";
 import { TravelTime } from "./TravelTime";
@@ -51,13 +51,16 @@ const LineInfo = ({ line, clearLine }: LineInfoProps) => {
     : gridQuery.isLoading;
 
   const now = useNowMinutes();
-  const lineTimetables = useLineTimetables(
-    stops,
+  const { data: trips } = useRouteTrips(
+    line.properties.routeId,
     direction,
-    data?.directions.find((d) => d.id === direction)?.label,
+    service.date,
     service.isToday && service.hasService,
   );
-  const trains = lineTimetables ? estimateTrains(lineTimetables, now) : null;
+  const trains =
+    trips && service.isToday && service.hasService
+      ? estimateTrains(trips, now)
+      : null;
 
   const handleDirectionChange = (value: string) => {
     setDirection(Number(value));

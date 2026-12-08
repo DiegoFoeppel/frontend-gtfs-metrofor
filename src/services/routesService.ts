@@ -1,4 +1,5 @@
 import { api } from "../api/axios";
+import type { Trip } from "@/types";
 
 export async function check() {
   const res = await api.get("/api/routes/health");
@@ -28,6 +29,16 @@ export async function getStopsByRouteId(routeId: string, directionId: number) {
 //   const res = await api.get(`/api/routes/stops`);
 //   return res.data;
 // }
+
+export async function getRouteTrips(
+  routeId: string,
+  directionId: number,
+): Promise<Trip[]> {
+  const res = await api.get(`/api/routes/${routeId}/trips`, {
+    params: { directionId },
+  });
+  return res.data.trips;
+}
 
 export type TravelTime = {
   trips: number;

@@ -35,7 +35,7 @@ export function LineItinerary({
         const active = activeStopId === stop.stopId;
 
         // Trens parados aqui ou a caminho da próxima parada.
-        const here = trains.filter((t) => t.stopIndex === i);
+        const here = trains.filter((t) => t.stopId === stop.stopId);
 
         return (
           <li key={stop.stopId} className='relative'>
@@ -99,7 +99,7 @@ export function LineItinerary({
 
             {here.map((train) => (
               <p
-                key={train.departure}
+                key={train.tripId}
                 className='relative flex items-center py-1.5 pr-2 pl-8 text-sm'
               >
                 <span
@@ -110,7 +110,7 @@ export function LineItinerary({
                 </span>
                 {train.sinceMinutes === 0
                   ? `Trem em ${stop.stopName} agora`
-                  : `Trem passou de ${stop.stopName} há ${train.sinceMinutes} min, indo para ${stops[i + 1]?.stopName} (chega em ${train.nextInMinutes} min)`}
+                  : `Trem passou de ${stop.stopName} há ${train.sinceMinutes} min, indo para ${stops.find((s) => s.stopId === train.nextStopId)?.stopName} (chega em ${train.nextInMinutes} min)`}
               </p>
             ))}
           </li>

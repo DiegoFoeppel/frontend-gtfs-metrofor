@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { getRoutes, getStopsByRouteId, getTravelTime } from "../services/routesService";
+import { getRoutes, getRouteTrips, getStopsByRouteId, getTravelTime } from "../services/routesService";
 
 export const useRoutes = () =>
   useQuery({ queryKey: ["routes"], queryFn: getRoutes });
@@ -11,6 +11,20 @@ export const useStopsByRouteId = (routeId: string, direction: number) => {
     queryFn: () => getStopsByRouteId(routeId, direction),
   });
 };
+
+/** Viagens de hoje; a data na chave refaz a busca na virada do dia. */
+export const useRouteTrips = (
+  routeId: string,
+  direction: number,
+  date: string,
+  enabled: boolean,
+) =>
+  useQuery({
+    queryKey: ["route-trips", routeId, direction, date],
+    queryFn: () => getRouteTrips(routeId, direction),
+    enabled,
+    staleTime: Infinity, // feed estático
+  });
 
 export const useTravelTime = (
   routeId: string,
