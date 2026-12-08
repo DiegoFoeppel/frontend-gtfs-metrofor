@@ -1,4 +1,4 @@
-import { ChevronDown, Clock, TrainFront } from "lucide-react";
+import { ChevronDown, Clock, TramFrontIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PanelHeader } from "./PanelHeader";
 import { useStopsTimetables } from "@/hooks/stops";
@@ -86,7 +86,7 @@ export const StopContent = ({ stop, clearStop }: Props) => {
               className='mb-7'
             >
               <h3 className='flex items-center gap-2 text-base font-semibold'>
-                <TrainFront className='size-5 text-muted-foreground' />
+                <TramFrontIcon className='size-5 text-muted-foreground' />
                 Sentido {group.sentido}
               </h3>
               <p className='mt-2 flex items-center gap-2 text-sm'>
