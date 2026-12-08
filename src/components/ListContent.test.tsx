@@ -70,7 +70,9 @@ describe("ListContent", () => {
   });
 
   it("mostra a quantidade de estações da linha", () => {
-    setup({ stopCounts: { "1": 20 } });
+    const sul = route("1", "Linha Sul", "1");
+    sul.properties.stopCount = 20;
+    setup({ routes: [sul] });
     expect(screen.getByText(/Linha Sul desc · 20 estações/)).toBeInTheDocument();
   });
 

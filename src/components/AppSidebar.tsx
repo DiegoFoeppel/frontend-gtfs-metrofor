@@ -6,7 +6,6 @@ import LineInfo from "./LineInfo";
 import ListContent from "./ListContent";
 import { Button } from "./ui/button";
 import { Drawer, DrawerContent, DrawerTitle } from "./ui/drawer";
-import { useStopCounts } from "@/hooks/routes";
 import { useIsMobile } from "@/hooks/use-mobile";
 import type { City, CompleteRoute, Stop } from "@/types";
 
@@ -33,9 +32,6 @@ const SNAP_POINTS = [PEEK, HALF, FULL];
 
 const AppSidebar = ({ open, onOpenChange, ...content }: Props) => {
   const isMobile = useIsMobile();
-  const stopCounts = useStopCounts(
-    content.routes.map((r) => r.properties.routeId),
-  );
   const [snap, setSnap] = useState<string | number | null>(HALF);
 
   // Sincroniza o snap quando o pai abre/fecha o painel (ex.: tocar numa estação no mapa).
@@ -53,7 +49,6 @@ const AppSidebar = ({ open, onOpenChange, ...content }: Props) => {
     <ListContent
       city={content.city}
       routes={content.routes}
-      stopCounts={stopCounts}
       stops={content.stops}
       onSelectRoute={content.onSelectRoute}
       onSelectStop={content.onSelectStop}

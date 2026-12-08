@@ -26,6 +26,7 @@ export type Route = {
   routeUrl: string;
   routeColor: string;
   routeTextColor: string;
+  stopCount?: number;
 };
 
 export type Timetable = {
@@ -61,6 +62,7 @@ export type CompleteRoute = {
     color: string;
     cityId: string;
     type: number;
+    stopCount?: number;
   };
 };
 

@@ -27,6 +27,7 @@ export function useCompleteRoutes() {
             cityId: route.cityId,
             type: route.routeType,
             description: route.routeDesc,
+            stopCount: route.stopCount,
           },
         },
       ];
