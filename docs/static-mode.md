@@ -1,0 +1,88 @@
+# Modo estático (dados em JSON, sem API)
+
+Plano para o app funcionar **sem backend/Postgres**, lendo o feed GTFS do Metrofor
+como JSON por cidade. O modo `api` atual continua existindo; o modo `static` é
+adicionado ao lado e escolhido por variável de ambiente.
+
+> Este arquivo vive no repo do **frontend**. O gerador dos JSON vive no repo do
+> **backend** (`../backend-gtfs-metrofor`). São repos separados: commits, branches e
+> mudanças de cada um são independentes. Não assumir que os dois estão no mesmo estado.
+
+## Princípios
+
+1. O modo `api` continua sendo o padrão e **não muda até a Fase 5**.
+2. Cada fase é um commit/branch pequeno, com testes, lint e build verdes antes de seguir.
+3. O que o backend faz hoje (SQL) é a **referência**. O modo estático devolve exatamente
+   o mesmo formato de resposta.
+4. Antes de cada fase: dizer o que vai ser tocado. Depois: dizer o que mudou.
+5. Nada de trabalho manual repetível: o que dá para gerar/validar por script, vira script.
+
+## Decisões tomadas
+
+| Tema | Decisão |
+|---|---|
+| Onde fica o gerador | No backend (`export:static-json`), escrevendo em `../frontend-gtfs-metrofor/public/data/` (mesmo padrão do `export:sqlite`). |
+| Entrada do gerador | Lê os `.txt` de `data/gtfs_metrofor/` direto, **sem Postgres**. |
+| JSON gerado | Commitado no repo do frontend (build independente do backend; o diff mostra mudanças no feed). |
+| Cidades | Carregar as três de uma vez no começo (são pequenas); otimizar só se precisar. |
+| Fuso | Tudo em `America/Fortaleza`, em **um único helper** (ver abaixo). |
+| Planejador de rota | Fora do escopo por enquanto; só se o app tiver uso. |
+| Hospedagem | Decidir na Fase 7. |
+
+### Sobre o fuso
+
+O público é do Ceará, então não é um problema real e **não vira fase**. Mas o "agora"
+não pode depender do fuso do aparelho sem querer (viajante, VPN, relógio errado): o
+backend já fixa `America/Fortaleza` no SQL e o cliente faz o mesmo com `Intl`, num
+helper só (uma função, poucas linhas). O frontend já tem `lib/time.ts` e `useNow.ts`;
+o helper entra lá.
+
+## Dados de referência (verificação)
+
+Três arquivos exportados do Google Maps / site do Metrofor (KML → GeoJSON), versionados
+no **backend** em `data/reference/` (o `.gitignore` ignora `data/*` mas libera essa pasta):
+
+- `Linha Norte do VLT de Sobral.geojson` — 7 estações + linha
+- `Linha Sul do VLT de Sobral.geojson` — 5 estações + linha
+- `VLT do Cariri.geojson` — 9 estações + linha
+
+Servem de **verdade de referência** para conferir `stops.txt` (nomes e coordenadas) e
+os traçados em `src/data/*.json`, principalmente em Sobral, onde os dados do feed
+estavam estranhos e a correção foi manual. Ver Fase 2b. Ainda não há arquivo de
+referência para Fortaleza.
+
+## Baseline (Fase 0, 2026-12-09)
+
+| Repo | Resultado |
+|---|---|
+| backend | `tsc --noEmit` ok; `npm test`: 3 arquivos, **25 testes passando** (banco mockado; `test:db` não rodado). |
+| frontend | `npm test`: 6 arquivos, **50 testes passando**; `npm run build` ok (aviso de chunk > 500 kB e import dinâmico do maplibre, pré-existentes). |
+| frontend lint | **19 erros pré-existentes**, todos em `theme-provider.tsx` e em `components/ui/{button,map,sidebar,toggle}.tsx` (shadcn/regras de react-hooks e fast-refresh). Nenhum em código do app. Meta: **não aumentar** esse número. |
+
+Estado do working tree ao começar (não é desta tarefa, não misturar nos commits):
+
+- backend: `README.md`, `package.json` modificados (mudanças de Docker, ainda não commitadas); `.dockerignore`, `.env.example`, `.env.production`, `CLAUDE.md`, `Dockerfile`, `docker-compose.yml` não rastreados.
+- frontend: `CLAUDE.md` modificado (só uma frase de workflow; commitado junto com a Fase 0).
+
+## Fases
+
+Marcar `[x]` ao concluir, com o commit/branch.
+
+- [x] **Fase 0 — baseline e este documento.** Sem mudança de código.
+- [ ] **Fase 1 — contrato do JSON.** Formato por cidade (rotas, paradas, viagens com horários por parada, direções) e tipos TS. Atenção: `cityId` não existe no GTFS (é coluna do banco); o gerador precisa de um mapa rota → cidade. Só documentação e tipos.
+- [ ] **Fase 2 — gerador (backend).** `export:static-json`, lê os `.txt`, escreve `public/data/{fortaleza,sobral,cariri}.json`. `trim` nos headsigns, chave sempre `stopId`. Com testes. API intacta.
+- [ ] **Fase 2b — validação contra referência (backend).** Script que compara paradas do feed com os GeoJSON de referência (nomes normalizados e distância entre coordenadas) e aponta divergências. Só relatório: não altera dado nenhum.
+- [ ] **Fase 3 — consultas puras (frontend).** Porta a lógica de `queries.ts` e dos controllers para funções TS puras, com `now` injetado: rotas, paradas da linha (viagem mais completa por sentido), viagens de hoje (`calendar`), tempo de viagem (mín/mediana/máx), grade e próximos horários. Ainda não ligado ao app. Testes portados, com casos de borda (horário > 24h, parada compartilhada de Sobral).
+- [ ] **Fase 4 — teste de paridade.** Compara, para toda rota e parada, a resposta do módulo estático com a da API real (backend local). Rede de segurança contra divergência.
+- [ ] **Fase 5 — seletor de fonte de dados.** `services/*Service.ts` despacha por `VITE_DATA_SOURCE=api|static` (padrão `api`). Hooks, componentes e tipos não mudam.
+- [ ] **Fase 6 — carregamento e cache.** Estratégia de fetch dos JSON, `staleTime`, helper de "agora" em Fortaleza.
+- [ ] **Fase 7 — build e deploy estático.** `build:static`, `base` do Vite, hospedagem, GitHub Action opcional para regenerar JSON quando o feed mudar.
+- [ ] **Fase 8 — documentação.** Atualizar os dois `CLAUDE.md` e READMEs; remover código morto só se o dual-mode estiver estável.
+
+## Riscos a vigiar
+
+- Divergência entre as duas implementações (SQL vs TS) — Fase 4 existe para isso.
+- Horários após 24:00 devem ser aceitos no parse.
+- Rotas sem shape continuam sendo descartadas por `useCompleteRoutes` (comportamento atual).
+- Atualizar o feed passa a exigir regenerar o JSON e fazer deploy.
+- Dados conhecidos do feed (ver `todo.txt`): `service_id` único, feriados só de 2025, paradas duplicadas em estações de integração (Parangaba), nomes repetidos entre cidades — sempre chavear por `stopId`.

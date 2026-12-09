@@ -36,4 +36,4 @@ Single-page map app for Metrofor (Ceará) GTFS data: Fortaleza, Sobral and Carir
 
 ## Workflow
 
-Commit in small, separate commits split by concern rather than one large commit.
+Commit in small, separate commits split by concern rather than one large commit. Don't go to the other extreme: a trivial change (e.g. swapping an icon, adding a label) doesn't get its own commit — group it with related changes (such as other UI tweaks) to avoid spamming the history.
