@@ -20,7 +20,7 @@ import {
   CommandItem,
   CommandList,
 } from "./ui/command";
-import { LineDirections, LineMeta } from "./LineSummary";
+import { LineDirections, LineStopCount, LineTypeBadge } from "./LineSummary";
 import AboutDialog from "./AboutDialog";
 import type { City, CompleteRoute, Stop } from "@/types";
 
@@ -141,26 +141,31 @@ const ListContent = ({
               {filteredRoutes.map((r) => (
                 <CommandItem
                   key={r.properties.routeId}
-                  className='cursor-pointer items-start py-3 md:py-2'
+                  className='cursor-pointer py-3 md:py-2'
                   value={`line-${r.properties.routeId}`}
                   onSelect={() => onSelectRoute(r)}
                 >
-                  <span
-                    className='mr-2 size-2.5 shrink-0 rounded-full'
-                    style={{ background: r.properties.color }}
-                  />
-                  <div className='flex min-w-0 flex-1 flex-col gap-0.5'>
-                    <span className='text-base leading-tight font-medium'>
-                      {r.properties.name}
-                    </span>
-                    <span className='text-sm text-muted-foreground'>
+                  <div className='flex w-full min-w-0 flex-col gap-1'>
+                    {/* bolinha, nome e tipo na mesma linha, centralizados na vertical */}
+                    <div className='flex items-center gap-2'>
+                      <span
+                        className='size-2.5 shrink-0 rounded-full'
+                        style={{ background: r.properties.color }}
+                      />
+                      <span className='min-w-0 flex-1 text-base leading-tight font-medium'>
+                        {r.properties.name}
+                      </span>
+                      <LineTypeBadge
+                        line={r}
+                        className='shrink-0 text-sm text-muted-foreground'
+                      />
+                    </div>
+                    {/* direções e estações alinhadas ao texto do nome (largura da bolinha + espaço) */}
+                    <div className='flex flex-col gap-0.5 pl-[1.125rem] text-sm text-muted-foreground'>
                       <LineDirections line={r} />
-                    </span>
+                      <LineStopCount line={r} />
+                    </div>
                   </div>
-                  <LineMeta
-                    line={r}
-                    className='shrink-0 flex-col items-end gap-1 text-sm text-muted-foreground'
-                  />
                 </CommandItem>
               ))}
             </CommandGroup>
