@@ -88,6 +88,20 @@ Escolhas e porquês:
   (rotas 1, 2, 3, 7 → Fortaleza; 4, 5 → Sobral; 6 → Cariri).
 - Rodando `validateStaticCityData` no gerador e no cliente, JSON quebrado é rejeitado cedo.
 
+### Gerar / atualizar os JSON
+
+```bash
+# no backend
+npm run download:gtfs          # opcional: baixa o feed novo
+npm run export:static-json     # lê data/gtfs_metrofor, escreve ../frontend-gtfs-metrofor/public/data/*.json
+```
+
+Não usa banco. Falha (sem escrever nada válido) se a rota não estiver em `ROUTE_CITY`
+(`src/static/build.ts`), se uma parada/horário estiver quebrado ou se o resultado não
+passar no validador. Saída determinística: reexecutar sem mudar o feed não gera diff.
+Tamanho atual: ~156 kB no total (~27 kB com gzip); totais conferem com o feed
+(339 viagens, 64 paradas, 3.877 passagens).
+
 ## Baseline (Fase 0, 2026-12-09)
 
 | Repo | Resultado |
@@ -107,7 +121,7 @@ Marcar `[x]` ao concluir, com o commit/branch.
 
 - [x] **Fase 0 — baseline e este documento.** Sem mudança de código.
 - [x] **Fase 1 — contrato do JSON** (`src/static/`). Formato por cidade (rotas, paradas, viagens com horários por parada, direções) e tipos TS. Atenção: `cityId` não existe no GTFS (é coluna do banco); o gerador precisa de um mapa rota → cidade. Só documentação e tipos.
-- [ ] **Fase 2 — gerador (backend).** `export:static-json`, lê os `.txt`, escreve `public/data/{fortaleza,sobral,cariri}.json`. `trim` nos headsigns, chave sempre `stopId`. Com testes. API intacta.
+- [x] **Fase 2 — gerador (backend)** (`npm run export:static-json`; JSON em `public/data/`). `export:static-json`, lê os `.txt`, escreve `public/data/{fortaleza,sobral,cariri}.json`. `trim` nos headsigns, chave sempre `stopId`. Com testes. API intacta.
 - [ ] **Fase 2b — validação contra referência (backend).** Script que compara paradas do feed com os GeoJSON de referência (nomes normalizados e distância entre coordenadas) e aponta divergências. Só relatório: não altera dado nenhum.
 - [ ] **Fase 3 — consultas puras (frontend).** Porta a lógica de `queries.ts` e dos controllers para funções TS puras, com `now` injetado: rotas, paradas da linha (viagem mais completa por sentido), viagens de hoje (`calendar`), tempo de viagem (mín/mediana/máx), grade e próximos horários. Ainda não ligado ao app. Testes portados, com casos de borda (horário > 24h, parada compartilhada de Sobral).
 - [ ] **Fase 4 — teste de paridade.** Compara, para toda rota e parada, a resposta do módulo estático com a da API real (backend local). Rede de segurança contra divergência.
