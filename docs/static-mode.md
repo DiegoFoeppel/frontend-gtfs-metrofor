@@ -102,7 +102,7 @@ passar no validador. Saída determinística: reexecutar sem mudar o feed não ge
 Tamanho atual: ~156 kB no total (~27 kB com gzip); totais conferem com o feed
 (339 viagens, 64 paradas, 3.877 passagens).
 
-### Resultado da validação contra a referência (2026-12-09)
+### Resultado da validação contra a referência (histórico, feito na Fase 2b; ver a Fase 2c abaixo)
 
 `npm run validate:reference` (casa por nome, depois por proximidade; limite de 150 m).
 Só relata, **nenhum dado foi alterado**. Divergências no feed atual:
@@ -183,17 +183,57 @@ Consequência: o JSON gerado do `.txt` **não mostra o mesmo que o app mostra ho
 Sobral nos lugares errados, horários do Cariri diferentes). Antes de entregar o modo estático
 é preciso decidir qual é a fonte da verdade (ver "Decisão pendente").
 
-### Decisão pendente
+### Decisão (resolvida na Fase 2c): o JSON é uma junção
 
-Como tratar essas correções manuais e a defasagem do banco? Opções:
+O JSON estático é a junção de três fontes, nesta ordem de autoridade:
 
-1. **Overrides versionados:** um arquivo (ex.: `data/overrides/stops.json`) com as correções
-   (coordenadas/nomes/`routeType`), aplicado pelo gerador `export:static-json`, e opcionalmente
-   pelo `import:gtfs` (as correções sobrevivem a reimportar o feed). `validate:reference` passa a
-   conferir o resultado final.
-2. **Gerar o JSON a partir do banco** (`export:static-json --from-db`): herda as correções, mas
-   também a defasagem, e passa a depender de Postgres.
-3. **Só o feed:** aceitar paradas de Sobral fora do lugar no modo estático (não recomendado).
+1. **Referência do site** (`backend/data/reference/*.geojson`): nome (capitalização) e posição das
+   paradas, onde existe. Hoje cobre as 3 cidades: Sobral e Cariri (arquivos por linha, do site do
+   Metrofor) e Fortaleza/região metropolitana (dataset oficial: 42 estações, 4 linhas).
+2. **`.txt` do feed** (`backend/data/gtfs_metrofor/`): rotas, viagens e horários.
+3. **Overrides** (`ROUTE_OVERRIDES` em `src/static/enrich.ts`): o que estava corrigido à mão no banco e o
+   feed não traz (hoje só `routeType` 1 na Linha Sul).
+
+Os traçados continuam em `src/data/*.json` (os de Fortaleza são idênticos às linhas do dataset oficial;
+os de Sobral e Cariri vêm dos arquivos do site). A reimportação do feed deixa de apagar correções:
+o gerador as refaz sozinho.
+
+### Fase 2c: super check e enriquecimento (2026-12-09)
+
+`npm run validate:reference` (backend) confere, por rota: cada estação da referência tem parada no
+feed (nome e distância), toda parada tem estação, **cada parada está a ≤ 100 m do traçado** e **a
+sequência anda num só sentido ao longo da linha**. Mostra o feed bruto e o resultado final.
+
+| | Feed bruto | Resultado final (JSON) |
+|---|---|---|
+| Divergências | 16 | **0** |
+| Sobral Norte | 5 paradas a 225–1955 m, 4 fora do traçado, 2 fora de ordem | todas a 0 m, no traçado e em ordem |
+| Sobral Sul | Cohab II a 287 m; parada 56 a 557 m da linha | ok |
+| Cariri | 48 Escola a 274 m | ok |
+| Fortaleza | traçado ok; 16 Conjunto Esperança a 176 m do oficial | ok (as 64 paradas casaram com a referência) |
+
+O gerador (`src/static/enrich.ts`) aplica a referência assim: **coordenada** sempre da referência
+(os pontos oficiais ficam sobre a linha); casamento só por proximidade só vale até 300 m;
+**nome**: só capitalização/acento ("Cohab Iii" → "Cohab III", "Antonio Vieira" → "Antônio Vieira",
+"Campo Dos Velhos" → "Campo dos Velhos"), e só quando a referência está em caixa mista.
+Comparado com o seu banco: 61 de 64 nomes iguais; Sobral idêntico (0 m); Fortaleza e Cariri têm
+paradas até 30–176 m deslocadas para o ponto oficial (a maior: 16 Conjunto Esperança, 176 m, e
+48 Escola, 274 m).
+
+**Nomes que diferem da referência e NÃO foram alterados** (decisão sua; aparecem como `[nome]`):
+
+| Parada | No feed | Na referência |
+|---|---|---|
+| 9 | Raquel De Queiroz | RACHEL DE QUEIROZ (provável erro do feed) |
+| 20 | Juscelino Kubitscheck | JUSCELINO KUBITSCHEK (provável erro do feed) |
+| 62 | Boulevar Do Arco | Boulevard do Arco (provável erro do feed) |
+| 55 | Alto Da Brasilia | Alto da Brasil (a referência pode estar errada) |
+| 25 | Pontes Vieira | PONTES VIERA (a referência provavelmente tem o erro) |
+| 16 | Conjunto Esperança | ESPERANÇA |
+| 31 / 66 | Parangaba - Ne / Expedicionarios - Ae | PARANGABA / EXPEDICIONÁRIOS (nomes de desambiguação do feed) |
+
+A paridade (`npm run parity`) aplica as mesmas correções ao banco descartável, então API e JSON
+continuam saindo dos mesmos dados.
 
 ## Baseline (Fase 0, 2026-12-09)
 
@@ -218,6 +258,7 @@ Marcar `[x]` ao concluir, com o commit/branch.
 - [x] **Fase 2b — validação contra referência (backend)** (`npm run validate:reference`). Script que compara paradas do feed com os GeoJSON de referência (nomes normalizados e distância entre coordenadas) e aponta divergências. Só relatório: não altera dado nenhum.
 - [x] **Fase 3 — consultas puras (frontend)** (`src/static/queries.ts`, ainda não ligado ao app). Porta a lógica de `queries.ts` e dos controllers para funções TS puras, com `now` injetado: rotas, paradas da linha (viagem mais completa por sentido), viagens de hoje (`calendar`), tempo de viagem (mín/mediana/máx), grade e próximos horários. Ainda não ligado ao app. Testes portados, com casos de borda (horário > 24h, parada compartilhada de Sobral).
 - [x] **Fase 4 — teste de paridade** (`npm run parity` no backend). Compara, para toda rota e parada, a resposta do módulo estático com a da API real (backend local). Rede de segurança contra divergência.
+- [x] **Fase 2c — super check e enriquecimento com a referência** (`validate:reference`, `src/static/enrich.ts`).
 - [ ] **Fase 5 — seletor de fonte de dados.** `services/*Service.ts` despacha por `VITE_DATA_SOURCE=api|static` (padrão `api`). Hooks, componentes e tipos não mudam.
 - [ ] **Fase 6 — carregamento e cache.** Estratégia de fetch dos JSON, `staleTime`, helper de "agora" em Fortaleza.
 - [ ] **Fase 7 — build e deploy estático.** `build:static`, `base` do Vite, hospedagem, GitHub Action opcional para regenerar JSON quando o feed mudar.

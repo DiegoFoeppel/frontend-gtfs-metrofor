@@ -11,18 +11,18 @@
 {"routeId":"5","agencyId":"1","cityId":"2","routeShortName":null,"routeLongName":"Vlt Sobral - Linha Sul","routeDesc":"Sumaré - Cohab II","routeType":0,"routeUrl":"https://www.ce.gov.br/metrofor/vlt-sobral/","routeColor":"db4535","routeTextColor":"FFFFFF","stopCount":6}
 ],
 "stops":[
-{"stopId":"55","stopCode":"ABR","stopName":"Alto Da Brasilia","stopLat":-3.6767331,"stopLon":-40.349294},
-{"stopId":"62","stopCode":"BAR","stopName":"Boulevar Do Arco","stopLat":-3.685496,"stopLon":-40.3433187},
-{"stopId":"56","stopCode":"CVE","stopName":"Campo Dos Velhos","stopLat":-3.6772408,"stopLon":-40.3497989},
-{"stopId":"60","stopCode":"CHII","stopName":"Cohab Ii","stopLat":-3.6987128,"stopLon":-40.3351165},
-{"stopId":"59","stopCode":"CHIII","stopName":"Cohab Iii","stopLat":-3.6666929,"stopLon":-40.3741191},
-{"stopId":"61","stopCode":"DEX","stopName":"Dom Expedito","stopLat":-3.6916376,"stopLon":-40.3415593},
-{"stopId":"63","stopCode":"DJE","stopName":"Dom José","stopLat":-3.6892975,"stopLon":-40.3587039},
-{"stopId":"54","stopCode":"GRE","stopName":"Grendene","stopLat":-3.6772475,"stopLon":-40.3478677},
-{"stopId":"58","stopCode":"JEU","stopName":"José Euclides","stopLat":-3.6744475,"stopLon":-40.3683953},
-{"stopId":"57","stopCode":"JUN","stopName":"Junco","stopLat":-3.672555,"stopLon":-40.3717618},
-{"stopId":"53","stopCode":"NRE","stopName":"Novo Recanto","stopLat":-3.6779407,"stopLon":-40.3501945},
-{"stopId":"64","stopCode":"SUM","stopName":"Sumaré","stopLat":-3.6980524,"stopLon":-40.3628409}
+{"stopId":"55","stopCode":"ABR","stopName":"Alto Da Brasilia","stopLat":-3.67761,"stopLon":-40.347467},
+{"stopId":"62","stopCode":"BAR","stopName":"Boulevar Do Arco","stopLat":-3.685017,"stopLon":-40.343637},
+{"stopId":"56","stopCode":"CVE","stopName":"Campo dos Velhos","stopLat":-3.682439,"stopLon":-40.35417},
+{"stopId":"60","stopCode":"CHII","stopName":"Cohab II","stopLat":-3.6987,"stopLon":-40.332527},
+{"stopId":"59","stopCode":"CHIII","stopName":"Cohab III","stopLat":-3.666574,"stopLon":-40.374115},
+{"stopId":"61","stopCode":"DEX","stopName":"Dom Expedito","stopLat":-3.691821,"stopLon":-40.341282},
+{"stopId":"63","stopCode":"DJE","stopName":"Dom José","stopLat":-3.689358,"stopLon":-40.358909},
+{"stopId":"54","stopCode":"GRE","stopName":"Grendene","stopLat":-3.671992,"stopLon":-40.3431},
+{"stopId":"58","stopCode":"JEU","stopName":"José Euclides","stopLat":-3.674441,"stopLon":-40.368262},
+{"stopId":"57","stopCode":"JUN","stopName":"Junco","stopLat":-3.679803,"stopLon":-40.363225},
+{"stopId":"53","stopCode":"NRE","stopName":"Novo Recanto","stopLat":-3.662771,"stopLon":-40.341285},
+{"stopId":"64","stopCode":"SUM","stopName":"Sumaré","stopLat":-3.698127,"stopLon":-40.362858}
 ],
 "trips":[
 {"tripId":"4101","routeId":"4","directionId":1,"headsign":"Novo Recanto","serviceId":"1","stopTimes":[["59","05:27:00","05:27:00"],["58","05:30:00","05:30:00"],["57","05:33:00","05:33:00"],["56","05:40:00","05:40:00"],["55","05:44:00","05:44:00"],["54","05:47:00","05:47:00"],["53","05:49:00","05:49:00"]]},

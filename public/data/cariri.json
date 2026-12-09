@@ -10,15 +10,15 @@
 {"routeId":"6","agencyId":"1","cityId":"3","routeShortName":null,"routeLongName":"Vlt Cariri","routeDesc":"Fátima - Crato","routeType":0,"routeUrl":"https://www.ce.gov.br/metrofor/vlt-cariri/","routeColor":"039d56","routeTextColor":"FFFFFF","stopCount":9}
 ],
 "stops":[
-{"stopId":"49","stopCode":"AVI","stopName":"Antonio Vieira","stopLat":-7.2192186,"stopLon":-39.3345292},
-{"stopId":"43","stopCode":"CRA","stopName":"Crato","stopLat":-7.2324452,"stopLon":-39.4076337},
-{"stopId":"48","stopCode":"ESC","stopName":"Escola","stopLat":-7.2208542,"stopLon":-39.3490486},
-{"stopId":"52","stopCode":"FAT","stopName":"Fátima","stopLat":-7.2063954,"stopLon":-39.3050896},
-{"stopId":"51","stopCode":"JNO","stopName":"Juazeiro Do Norte","stopLat":-7.2098417,"stopLon":-39.314449},
-{"stopId":"45","stopCode":"MUR","stopName":"Muriti","stopLat":-7.2248735,"stopLon":-39.3803963},
-{"stopId":"44","stopCode":"PCC","stopName":"Padre Cícero","stopLat":-7.2249123,"stopLon":-39.3939927},
-{"stopId":"46","stopCode":"SJO","stopName":"São José","stopLat":-7.2195841,"stopLon":-39.3643845},
-{"stopId":"50","stopCode":"TEA","stopName":"Teatro","stopLat":-7.2183236,"stopLon":-39.3255467}
+{"stopId":"49","stopCode":"AVI","stopName":"Antônio Vieira","stopLat":-7.21924,"stopLon":-39.334303},
+{"stopId":"43","stopCode":"CRA","stopName":"Crato","stopLat":-7.232345,"stopLon":-39.40739},
+{"stopId":"48","stopCode":"ESC","stopName":"Escola","stopLat":-7.220842,"stopLon":-39.346566},
+{"stopId":"52","stopCode":"FAT","stopName":"Fátima","stopLat":-7.206194,"stopLon":-39.304914},
+{"stopId":"51","stopCode":"JNO","stopName":"Juazeiro do Norte","stopLat":-7.209818,"stopLon":-39.31406},
+{"stopId":"45","stopCode":"MUR","stopName":"Muriti","stopLat":-7.224839,"stopLon":-39.379895},
+{"stopId":"44","stopCode":"PCC","stopName":"Padre Cícero","stopLat":-7.2247724,"stopLon":-39.3939123},
+{"stopId":"46","stopCode":"SJO","stopName":"São José","stopLat":-7.2196,"stopLon":-39.36414},
+{"stopId":"50","stopCode":"TEA","stopName":"Teatro","stopLat":-7.21841,"stopLon":-39.325162}
 ],
 "trips":[
 {"tripId":"6001","routeId":"6","directionId":0,"headsign":"Fátima","serviceId":"1","stopTimes":[["43","06:05:00","06:05:00"],["44","06:10:00","06:10:00"],["45","06:15:00","06:15:00"],["46","06:24:00","06:24:00"],["48","06:29:00","06:29:00"],["49","06:33:00","06:33:00"],["50","06:37:00","06:37:00"],["51","06:42:00","06:42:00"],["52","06:45:00","06:45:00"]]},
