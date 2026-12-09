@@ -102,3 +102,32 @@ describe("services", () => {
     await expect(getStopsByRouteId("999", 0)).rejects.toMatchObject({ status: 404 });
   });
 });
+
+describe("prefetchStaticFeed", () => {
+  it("modo api não baixa nada", async () => {
+    const { prefetchStaticFeed } = await import("./source");
+    vi.stubGlobal("fetch", okFetch);
+    prefetchStaticFeed();
+    expect(okFetch).not.toHaveBeenCalled();
+  });
+
+  it("modo static começa o download e a consulta seguinte reaproveita", async () => {
+    const { prefetchStaticFeed } = await import("./source");
+    vi.stubEnv("VITE_DATA_SOURCE", "static");
+    vi.stubGlobal("fetch", okFetch);
+    prefetchStaticFeed();
+    expect(okFetch).toHaveBeenCalledTimes(3);
+    await getRoutes();
+    expect(okFetch).toHaveBeenCalledTimes(3);
+  });
+
+  it("falha no prefetch não gera erro não tratado e a próxima carga tenta de novo", async () => {
+    const { prefetchStaticFeed } = await import("./source");
+    vi.stubEnv("VITE_DATA_SOURCE", "static");
+    vi.stubGlobal("fetch", async () => ({ ok: false, status: 500, json: async () => null }));
+    prefetchStaticFeed();
+    await new Promise((r) => setTimeout(r, 0));
+    vi.stubGlobal("fetch", okFetch);
+    expect(await getRoutes()).toHaveLength(7);
+  });
+});

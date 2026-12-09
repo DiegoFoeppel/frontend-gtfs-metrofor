@@ -256,7 +256,7 @@ Marcar `[x]` ao concluir, com o commit/branch.
 - [x] **Fase 4 — teste de paridade** (`npm run parity` no backend). Compara, para toda rota e parada, a resposta do módulo estático com a da API real (backend local). Rede de segurança contra divergência.
 - [x] **Fase 2c — super check e enriquecimento com a referência** (`validate:reference`, `src/static/enrich.ts`).
 - [x] **Fase 5 — seletor de fonte de dados.** `services/*Service.ts` despacha por `VITE_DATA_SOURCE=api|static` (padrão `api`). Hooks, componentes e tipos não mudam.
-- [ ] **Fase 6 — carregamento e cache.** Estratégia de fetch dos JSON, `staleTime`, helper de "agora" em Fortaleza.
+- [x] **Fase 6 — carregamento e cache.** Estratégia de fetch dos JSON, `staleTime`, helper de "agora" em Fortaleza.
 - [ ] **Fase 7 — build e deploy estático.** `build:static`, `base` do Vite, hospedagem, GitHub Action opcional para regenerar JSON quando o feed mudar.
 - [ ] **Fase 8 — documentação.** Atualizar os dois `CLAUDE.md` e READMEs; remover código morto só se o dual-mode estiver estável.
 
@@ -267,3 +267,10 @@ Marcar `[x]` ao concluir, com o commit/branch.
 - Rotas sem shape continuam sendo descartadas por `useCompleteRoutes` (comportamento atual).
 - Atualizar o feed passa a exigir regenerar o JSON e fazer deploy.
 - Dados conhecidos do feed (ver `todo.txt`): `service_id` único, feriados só de 2025, paradas duplicadas em estações de integração (Parangaba), nomes repetidos entre cidades — sempre chavear por `stopId`.
+
+### Fase 6: carregamento e cache (2026-12-09)
+
+- As 3 cidades (~152 kB no total, ~25 kB com gzip) são baixadas **uma vez por sessão, em paralelo**, e validadas; o resultado fica em memória (`getStaticFeed`). Se o download falhar, a próxima consulta tenta de novo (e o erro aparece na tela como nos erros da API).
+- O download **começa antes do primeiro render** (`prefetchStaticFeed` em `main.tsx`), só no modo estático.
+- `useRoutes` e `useStops` usam `staleTime: Infinity` no modo estático (dados em memória, não mudam na sessão). No modo `api` nada mudou.
+- Horários "agora", data de hoje e próximos trens continuam sendo calculados no cliente (`lib/time.ts`, fuso de Fortaleza); a atualização do JSON vem de um novo deploy (Fase 7).

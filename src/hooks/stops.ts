@@ -1,8 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
+import { isStaticSource } from "@/static/source";
 import { getStops, getStopTimetables } from "@/services/stopsService";
 
 export const useStops = () =>
-  useQuery({ queryKey: ["stops"], queryFn: getStops });
+  useQuery({
+    queryKey: ["stops"],
+    queryFn: getStops,
+    staleTime: isStaticSource() ? Infinity : undefined, // ver useRoutes
+  });
 
 export const useStopsTimetables = (
   stopId: string | null,

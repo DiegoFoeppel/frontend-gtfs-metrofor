@@ -1,8 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
+import { isStaticSource } from "@/static/source";
 import { getRoutes, getRouteTrips, getStopsByRouteId, getTravelTime } from "../services/routesService";
 
 export const useRoutes = () =>
-  useQuery({ queryKey: ["routes"], queryFn: getRoutes });
+  useQuery({
+    queryKey: ["routes"],
+    queryFn: getRoutes,
+    // modo estático: os dados vêm do JSON já em memória e não mudam na sessão
+    staleTime: isStaticSource() ? Infinity : undefined,
+  });
 
 export const useStopsByRouteId = (routeId: string, direction: number) => {
   return useQuery({

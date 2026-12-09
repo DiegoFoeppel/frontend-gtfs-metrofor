@@ -55,6 +55,14 @@ export function getStaticFeed(): Promise<StaticFeed> {
   return cached;
 }
 
+/**
+ * Começa a baixar os JSON assim que o app abre (antes do primeiro render), só no modo estático.
+ * Erros aqui são ignorados: a primeira consulta que precisar do feed repete a carga e mostra o erro.
+ */
+export function prefetchStaticFeed(): void {
+  if (isStaticSource()) getStaticFeed().catch(() => {});
+}
+
 export async function withStaticFeed<T>(fn: (feed: StaticFeed) => T): Promise<T> {
   return fn(await getStaticFeed());
 }
