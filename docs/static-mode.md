@@ -220,17 +220,13 @@ Comparado com o seu banco: 61 de 64 nomes iguais; Sobral idêntico (0 m); Fortal
 paradas até 30–176 m deslocadas para o ponto oficial (a maior: 16 Conjunto Esperança, 176 m, e
 48 Escola, 274 m).
 
-**Nomes que diferem da referência e NÃO foram alterados** (decisão sua; aparecem como `[nome]`):
-
-| Parada | No feed | Na referência |
-|---|---|---|
-| 9 | Raquel De Queiroz | RACHEL DE QUEIROZ (provável erro do feed) |
-| 20 | Juscelino Kubitscheck | JUSCELINO KUBITSCHEK (provável erro do feed) |
-| 62 | Boulevar Do Arco | Boulevard do Arco (provável erro do feed) |
-| 55 | Alto Da Brasilia | Alto da Brasil (a referência pode estar errada) |
-| 25 | Pontes Vieira | PONTES VIERA (a referência provavelmente tem o erro) |
-| 16 | Conjunto Esperança | ESPERANÇA |
-| 31 / 66 | Parangaba - Ne / Expedicionarios - Ae | PARANGABA / EXPEDICIONÁRIOS (nomes de desambiguação do feed) |
+**Nomes (decisão de 2026-12-09):** o nome vem da referência. Fortaleza vem em MAIÚSCULAS e é convertida
+para Título (de/da/do em minúscula). Duas correções dos erros da própria referência, em `NAME_OVERRIDES`:
+"Alto da Brasil" → **Alto da Brasília** (confere com a página oficial do VLT de Sobral) e
+"PONTES VIERA" → **Pontes Vieira** (Av. Pontes Vieira; a página oficial não lista as estações de Fortaleza).
+O sufixo do feed nas paradas duplicadas é mantido ("Parangaba - NE", "Expedicionários - AE").
+Corrigidos a partir do feed: Rachel de Queiroz, Juscelino Kubitschek, Boulevard do Arco, Cohab II/III,
+Expedicionários, Antônio Vieira, Esperança (era "Conjunto Esperança"), além das preposições.
 
 A paridade (`npm run parity`) aplica as mesmas correções ao banco descartável, então API e JSON
 continuam saindo dos mesmos dados.

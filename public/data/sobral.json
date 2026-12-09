@@ -11,8 +11,8 @@
 {"routeId":"5","agencyId":"1","cityId":"2","routeShortName":null,"routeLongName":"Vlt Sobral - Linha Sul","routeDesc":"Sumaré - Cohab II","routeType":0,"routeUrl":"https://www.ce.gov.br/metrofor/vlt-sobral/","routeColor":"db4535","routeTextColor":"FFFFFF","stopCount":6}
 ],
 "stops":[
-{"stopId":"55","stopCode":"ABR","stopName":"Alto Da Brasilia","stopLat":-3.67761,"stopLon":-40.347467},
-{"stopId":"62","stopCode":"BAR","stopName":"Boulevar Do Arco","stopLat":-3.685017,"stopLon":-40.343637},
+{"stopId":"55","stopCode":"ABR","stopName":"Alto da Brasília","stopLat":-3.67761,"stopLon":-40.347467},
+{"stopId":"62","stopCode":"BAR","stopName":"Boulevard do Arco","stopLat":-3.685017,"stopLon":-40.343637},
 {"stopId":"56","stopCode":"CVE","stopName":"Campo dos Velhos","stopLat":-3.682439,"stopLon":-40.35417},
 {"stopId":"60","stopCode":"CHII","stopName":"Cohab II","stopLat":-3.6987,"stopLon":-40.332527},
 {"stopId":"59","stopCode":"CHIII","stopName":"Cohab III","stopLat":-3.666574,"stopLon":-40.374115},
