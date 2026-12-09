@@ -98,7 +98,7 @@ export default function AboutDialog() {
                 Mapas (Ipplan Fortaleza). Acesso via API de Dados Abertos.
               </li>
               <li>
-                Mapa base: © OpenStreetMap contributors © CARTO.
+                Mapa base: OpenFreeMap © OpenMapTiles, dados do OpenStreetMap.
               </li>
             </ul>
           </section>

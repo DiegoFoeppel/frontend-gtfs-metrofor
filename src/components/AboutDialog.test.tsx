@@ -18,7 +18,7 @@ describe("AboutDialog", () => {
     expect(screen.getByText(/sem vínculo com o Metrofor/i)).toBeTruthy();
     expect(screen.getByText(/Fortaleza em Mapas \(Ipplan Fortaleza\)/)).toBeTruthy();
     expect(screen.getByText(/Lei nº\s*12\.527\/2011/)).toBeTruthy();
-    expect(screen.getByText(/OpenStreetMap contributors/)).toBeTruthy();
+    expect(screen.getByText(/OpenStreetMap/)).toBeTruthy();
     const repo = screen.getByRole("link", { name: /repositório no github/i });
     expect(repo.getAttribute("href")).toBe(ABOUT.githubUrl);
     expect(repo.getAttribute("rel")).toContain("noopener");
