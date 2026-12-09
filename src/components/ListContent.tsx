@@ -21,6 +21,7 @@ import {
   CommandList,
 } from "./ui/command";
 import { LineSummary } from "./LineSummary";
+import AboutDialog from "./AboutDialog";
 import type { City, CompleteRoute, Stop } from "@/types";
 
 const normalize = (s: string) =>
@@ -180,6 +181,8 @@ const ListContent = ({
           )}
         </CommandList>
       </Command>
+
+      <AboutDialog />
     </>
   );
 };
