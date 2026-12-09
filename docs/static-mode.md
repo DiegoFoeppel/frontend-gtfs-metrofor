@@ -34,8 +34,8 @@ adicionado ao lado e escolhido por variável de ambiente.
 O público é do Ceará, então não é um problema real e **não vira fase**. Mas o "agora"
 não pode depender do fuso do aparelho sem querer (viajante, VPN, relógio errado): o
 backend já fixa `America/Fortaleza` no SQL e o cliente faz o mesmo com `Intl`, num
-helper só (uma função, poucas linhas). O frontend já tem `lib/time.ts` e `useNow.ts`;
-o helper entra lá.
+helper só (uma função, poucas linhas). O frontend **já tem** esse helper em `lib/time.ts` (`nowMinutes`,
+`todayISO`, `hasServiceOn`), todos fixos em `America/Fortaleza`; a Fase 3 só os reaproveita.
 
 ## Dados de referência (verificação)
 
@@ -50,6 +50,43 @@ Servem de **verdade de referência** para conferir `stops.txt` (nomes e coordena
 os traçados em `src/data/*.json`, principalmente em Sobral, onde os dados do feed
 estavam estranhos e a correção foi manual. Ver Fase 2b. Ainda não há arquivo de
 referência para Fortaleza.
+
+## Contrato do JSON (Fase 1)
+
+Tipos em `src/static/types.ts`, validador em `src/static/validate.ts`, fixture real
+(Vlt Aeroporto) em `src/static/__fixtures__/miniCity.ts`. Um arquivo por cidade em
+`public/data/{fortaleza,sobral,cariri}.json`:
+
+```
+StaticCityData {
+  schemaVersion: 1
+  city: "fortaleza" | "sobral" | "cariri"
+  cityId: "1" | "2" | "3"        // city_id do banco; não existe no GTFS
+  feed:     { version, startDate, endDate }
+  services: [{ serviceId, days: [seg..dom] (boolean), startDate, endDate }]   // calendar.txt
+  routes:   [Route + stopCount]  // mesmos campos de GET /api/routes
+  stops:    [{ stopId, stopCode, stopName, stopLat, stopLon }]
+  trips:    [{ tripId, routeId, directionId, headsign, serviceId,
+               stopTimes: [[stopId, "HH:MM:SS", "HH:MM:SS"], ...] }]   // em ordem de stop_sequence
+}
+```
+
+Escolhas e porquês:
+
+- **Horários como "HH:MM:SS" do feed** (não minutos): o tempo de viagem do backend é
+  calculado em segundos e arredondado depois; guardar o original mantém a paridade e
+  aceita 24h+.
+- **Tuplas em `stopTimes`** para o arquivo ficar pequeno (~3,9 mil passagens no total).
+- **`headsign` sem espaços nas pontas.** O backend já faz `TRIM` em trips/timetables,
+  mas `getDirections` devolve o label cru (" Parangaba"). Na paridade (Fase 4) essa é
+  uma diferença **esperada e inofensiva** (o HTML colapsa o espaço).
+- **Sem `calendar_dates`** (o backend também não importa) e sem `shapes` (seguem em
+  `src/data/*.json`).
+- `stops` só tem as paradas usadas pela cidade; `GET /api/stops` devolve todas, então a
+  Fase 4 compara depois de juntar as 3 cidades.
+- O mapa rota → cidade que o gerador precisa existe hoje em `src/data/routes.json`
+  (rotas 1, 2, 3, 7 → Fortaleza; 4, 5 → Sobral; 6 → Cariri).
+- Rodando `validateStaticCityData` no gerador e no cliente, JSON quebrado é rejeitado cedo.
 
 ## Baseline (Fase 0, 2026-12-09)
 
@@ -69,7 +106,7 @@ Estado do working tree ao começar (não é desta tarefa, não misturar nos comm
 Marcar `[x]` ao concluir, com o commit/branch.
 
 - [x] **Fase 0 — baseline e este documento.** Sem mudança de código.
-- [ ] **Fase 1 — contrato do JSON.** Formato por cidade (rotas, paradas, viagens com horários por parada, direções) e tipos TS. Atenção: `cityId` não existe no GTFS (é coluna do banco); o gerador precisa de um mapa rota → cidade. Só documentação e tipos.
+- [x] **Fase 1 — contrato do JSON** (`src/static/`). Formato por cidade (rotas, paradas, viagens com horários por parada, direções) e tipos TS. Atenção: `cityId` não existe no GTFS (é coluna do banco); o gerador precisa de um mapa rota → cidade. Só documentação e tipos.
 - [ ] **Fase 2 — gerador (backend).** `export:static-json`, lê os `.txt`, escreve `public/data/{fortaleza,sobral,cariri}.json`. `trim` nos headsigns, chave sempre `stopId`. Com testes. API intacta.
 - [ ] **Fase 2b — validação contra referência (backend).** Script que compara paradas do feed com os GeoJSON de referência (nomes normalizados e distância entre coordenadas) e aponta divergências. Só relatório: não altera dado nenhum.
 - [ ] **Fase 3 — consultas puras (frontend).** Porta a lógica de `queries.ts` e dos controllers para funções TS puras, com `now` injetado: rotas, paradas da linha (viagem mais completa por sentido), viagens de hoje (`calendar`), tempo de viagem (mín/mediana/máx), grade e próximos horários. Ainda não ligado ao app. Testes portados, com casos de borda (horário > 24h, parada compartilhada de Sobral).
