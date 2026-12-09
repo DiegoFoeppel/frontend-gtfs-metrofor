@@ -77,7 +77,7 @@ export function LineItinerary({
                 </span>
                 {active && (
                   <span
-                    className='shrink-0 rounded border px-1.5 text-xs text-muted-foreground'
+                    className='shrink-0 rounded border px-1.5 text-sm text-muted-foreground'
                     title='Código da estação'
                   >
                     <span className='sr-only'>Código </span>
@@ -87,7 +87,7 @@ export function LineItinerary({
               </span>
 
               {active && (
-                <div className='mt-2 text-sm'>
+                <div className='mt-2 text-base md:text-sm'>
                   {noService ? (
                     // Prioridade sobre as partidas: há horários na grade mesmo no domingo.
                     <span>Sem operação aos domingos</span>
@@ -112,7 +112,7 @@ export function LineItinerary({
                       </p>
                       {later.length > 0 && (
                         <>
-                          <span className='mt-2 mb-1 block text-xs text-muted-foreground'>
+                          <span className='mt-2 mb-1 block text-sm text-muted-foreground'>
                             Depois
                           </span>
                           <div className='grid grid-cols-4 gap-1.5 text-center'>

@@ -45,7 +45,7 @@ export const StopContent = ({ stop, clearStop }: Props) => {
         <p className='font-medium text-destructive'>
           Não foi possível carregar os horários.
         </p>
-        <p className='text-xs text-muted-foreground'>
+        <p className='text-sm text-muted-foreground'>
           {error instanceof Error ? error.message : "Erro inesperado"}
         </p>
         <Button size='sm' variant='outline' onClick={() => refetch()}>
@@ -120,7 +120,7 @@ export const StopContent = ({ stop, clearStop }: Props) => {
                       <p
                         key={hora}
                         className={cn(
-                          'rounded-md border p-1.5 text-sm tabular-nums',
+                          'rounded-md border p-1.5 text-base tabular-nums md:text-sm',
                           service.isToday &&
                             toMinutes(hora) < now &&
                             'text-muted-foreground opacity-50',

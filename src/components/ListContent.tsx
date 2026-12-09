@@ -20,7 +20,7 @@ import {
   CommandItem,
   CommandList,
 } from "./ui/command";
-import { LineSummary } from "./LineSummary";
+import { LineDirections, LineMeta } from "./LineSummary";
 import AboutDialog from "./AboutDialog";
 import type { City, CompleteRoute, Stop } from "@/types";
 
@@ -83,7 +83,7 @@ const ListContent = ({
       <div className='space-y-1.5'>
         <span
           id='city-label'
-          className='block text-xs font-medium text-muted-foreground'
+          className='block text-sm font-medium text-muted-foreground'
         >
           Escolher cidade
         </span>
@@ -121,7 +121,7 @@ const ListContent = ({
           {isLocating ? 'Localizando...' : 'Estação perto de mim'}
         </Button>
         {locationError && (
-          <p role='alert' className='text-xs text-destructive'>
+          <p role='alert' className='text-sm text-destructive'>
             {locationError}
           </p>
         )}
@@ -141,7 +141,7 @@ const ListContent = ({
               {filteredRoutes.map((r) => (
                 <CommandItem
                   key={r.properties.routeId}
-                  className='cursor-pointer py-2.5 md:py-1.5'
+                  className='cursor-pointer items-start py-3 md:py-2'
                   value={`line-${r.properties.routeId}`}
                   onSelect={() => onSelectRoute(r)}
                 >
@@ -149,11 +149,18 @@ const ListContent = ({
                     className='mr-2 size-2.5 shrink-0 rounded-full'
                     style={{ background: r.properties.color }}
                   />
-                  <div className='flex flex-col'>
-                    <span>{r.properties.name}</span>
-
-                    <LineSummary line={r} />
+                  <div className='flex min-w-0 flex-1 flex-col gap-0.5'>
+                    <span className='text-base leading-tight font-medium'>
+                      {r.properties.name}
+                    </span>
+                    <span className='text-sm text-muted-foreground'>
+                      <LineDirections line={r} />
+                    </span>
                   </div>
+                  <LineMeta
+                    line={r}
+                    className='shrink-0 flex-col items-end gap-1 text-sm text-muted-foreground'
+                  />
                 </CommandItem>
               ))}
             </CommandGroup>
@@ -172,7 +179,7 @@ const ListContent = ({
                   }}
                 >
                   <span className='flex-1'>{s.stopName}</span>
-                  <span className='text-xs text-muted-foreground'>
+                  <span className='text-sm text-muted-foreground'>
                     {s.stopCode}
                   </span>
                 </CommandItem>

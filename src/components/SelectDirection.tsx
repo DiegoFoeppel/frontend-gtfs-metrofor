@@ -20,7 +20,7 @@ export function SelectDemo({
     <div className='my-3 space-y-1.5'>
       <span
         id='direction-label'
-        className='block text-xs font-medium text-muted-foreground'
+        className='block text-sm font-medium text-muted-foreground'
       >
         Escolher sentido
       </span>

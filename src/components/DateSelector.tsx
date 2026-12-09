@@ -37,7 +37,7 @@ export function DateSelector({ date, onChange }: Props) {
     <div className='shrink-0 space-y-1.5'>
       <span
         id={labelId}
-        className='block text-xs font-medium text-muted-foreground'
+        className='block text-sm font-medium text-muted-foreground'
       >
         Alterar data
       </span>

@@ -107,7 +107,7 @@ const LineInfo = ({ line, clearLine }: LineInfoProps) => {
           <p className='font-medium text-destructive'>
             Não foi possível carregar as estações.
           </p>
-          <p className='text-xs text-muted-foreground'>
+          <p className='text-sm text-muted-foreground'>
             {error instanceof Error ? error.message : "Erro inesperado"}
           </p>
           <Button size='sm' variant='outline' onClick={() => refetch()}>
@@ -153,7 +153,7 @@ const LineInfo = ({ line, clearLine }: LineInfoProps) => {
 
 
       {trains && (
-        <p className='mb-1 text-xs text-muted-foreground'>
+        <p className='mb-1 text-sm text-muted-foreground'>
           {trains.length > 0
             ? "Posição dos trens estimada pelos horários, não é em tempo real."
             : "Nenhum trem em viagem neste sentido agora."}
