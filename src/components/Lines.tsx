@@ -13,6 +13,8 @@ type Props = {
   onSelectLine: (line: CompleteRoute) => void;
   onSelectStop: (stop: Stop) => void;
   active?: string;
+  /** Estação selecionada: ganha destaque no mapa. */
+  activeStopId?: string;
 };
 
 export function RouteExample({
@@ -21,7 +23,10 @@ export function RouteExample({
   onSelectLine,
   onSelectStop,
   active,
+  activeStopId,
 }: Props) {
+  const activeStop = stops.find((s) => s.stopId === activeStopId);
+
   return (
     <>
       {routes.map((line) => {
@@ -41,7 +46,9 @@ export function RouteExample({
         );
       })}
 
-      {stops.map((stop) => (
+      {stops
+        .filter((s) => s.stopId !== activeStopId)
+        .map((stop) => (
         <MapMarker
           key={stop.stopId}
           longitude={stop.stopLon}
@@ -59,6 +66,23 @@ export function RouteExample({
           </MarkerTooltip>
         </MapMarker>
       ))}
+
+      {/* Renderizado por último: marcadores do MapLibre se sobrepõem pela ordem de criação. */}
+      {activeStop && (
+        <MapMarker
+          key={"active-" + activeStop.stopId}
+          longitude={activeStop.stopLon}
+          latitude={activeStop.stopLat}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <MarkerContent>
+            <TramPin active />
+          </MarkerContent>
+          <MarkerTooltip>
+            <span>Estação {activeStop.stopName}</span>
+          </MarkerTooltip>
+        </MapMarker>
+      )}
     </>
   );
 }

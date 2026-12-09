@@ -102,6 +102,7 @@ export function MapExample() {
             onSelectStop={selectStop}
             onSelectLine={selectLine}
             active={selectedLine?.properties.routeId}
+            activeStopId={selectedStop?.stopId}
           />
         )}
         <MapCamera
