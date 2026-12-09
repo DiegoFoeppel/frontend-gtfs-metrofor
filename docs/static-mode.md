@@ -123,6 +123,26 @@ coordenadas do `stops.txt` de Sobral Norte estão claramente fora do lugar. Quem
 essas paradas no mapa com a coordenada do feed (API ou JSON estático) as coloca errado;
 corrigir isso é uma decisão à parte (não faz parte do plano do modo estático).
 
+### Consultas (Fase 3)
+
+`src/static/queries.ts` — funções puras que devolvem o **mesmo formato da API**; `now` é
+parâmetro (padrão `new Date()`), usando os helpers de Fortaleza de `lib/time.ts`.
+
+| Endpoint da API | Função |
+|---|---|
+| `GET /api/routes` → `routes` | `getRoutes(feed)` |
+| `GET /api/stops` → `stops` | `getStops(feed)` |
+| `GET /api/routes/:id/stops?directionId` | `getStopsByRouteId(feed, routeId, directionId)` → `{directions, stops, route}` |
+| `GET /api/routes/:id/trips?directionId` | `getRouteTrips(feed, routeId, directionId, now)` (só viagens que rodam hoje) |
+| `GET /api/routes/:id/travel-time` | `getTravelTime(feed, routeId, from, to, directionId)` |
+| `GET /api/stops/:id/timetables` | `getStopTimetables(feed, stopId, directionId?, routeId?, now, next)` |
+
+`createStaticFeed(cities)` junta os JSON das cidades num índice. Erros (404 rota/parada/
+trecho sem viagem direta; 400 `from`/`to` ausentes ou iguais) viram `StaticQueryError` com
+`status`, o equivalente ao erro do axios. Não portados (código morto no frontend):
+`getStopById`, `getRouteById`, `check`. Comportamentos herdados de propósito: grade e
+próximas partidas ignoram dias de serviço; só `getRouteTrips` filtra pelo `calendar`.
+
 ## Baseline (Fase 0, 2026-12-09)
 
 | Repo | Resultado |
@@ -144,7 +164,7 @@ Marcar `[x]` ao concluir, com o commit/branch.
 - [x] **Fase 1 — contrato do JSON** (`src/static/`). Formato por cidade (rotas, paradas, viagens com horários por parada, direções) e tipos TS. Atenção: `cityId` não existe no GTFS (é coluna do banco); o gerador precisa de um mapa rota → cidade. Só documentação e tipos.
 - [x] **Fase 2 — gerador (backend)** (`npm run export:static-json`; JSON em `public/data/`). `export:static-json`, lê os `.txt`, escreve `public/data/{fortaleza,sobral,cariri}.json`. `trim` nos headsigns, chave sempre `stopId`. Com testes. API intacta.
 - [x] **Fase 2b — validação contra referência (backend)** (`npm run validate:reference`). Script que compara paradas do feed com os GeoJSON de referência (nomes normalizados e distância entre coordenadas) e aponta divergências. Só relatório: não altera dado nenhum.
-- [ ] **Fase 3 — consultas puras (frontend).** Porta a lógica de `queries.ts` e dos controllers para funções TS puras, com `now` injetado: rotas, paradas da linha (viagem mais completa por sentido), viagens de hoje (`calendar`), tempo de viagem (mín/mediana/máx), grade e próximos horários. Ainda não ligado ao app. Testes portados, com casos de borda (horário > 24h, parada compartilhada de Sobral).
+- [x] **Fase 3 — consultas puras (frontend)** (`src/static/queries.ts`, ainda não ligado ao app). Porta a lógica de `queries.ts` e dos controllers para funções TS puras, com `now` injetado: rotas, paradas da linha (viagem mais completa por sentido), viagens de hoje (`calendar`), tempo de viagem (mín/mediana/máx), grade e próximos horários. Ainda não ligado ao app. Testes portados, com casos de borda (horário > 24h, parada compartilhada de Sobral).
 - [ ] **Fase 4 — teste de paridade.** Compara, para toda rota e parada, a resposta do módulo estático com a da API real (backend local). Rede de segurança contra divergência.
 - [ ] **Fase 5 — seletor de fonte de dados.** `services/*Service.ts` despacha por `VITE_DATA_SOURCE=api|static` (padrão `api`). Hooks, componentes e tipos não mudam.
 - [ ] **Fase 6 — carregamento e cache.** Estratégia de fetch dos JSON, `staleTime`, helper de "agora" em Fortaleza.
