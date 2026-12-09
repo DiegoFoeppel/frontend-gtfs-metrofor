@@ -141,7 +141,7 @@ const ListContent = ({
               {filteredRoutes.map((r) => (
                 <CommandItem
                   key={r.properties.routeId}
-                  className='cursor-pointer py-3 md:py-2'
+                  className='cursor-pointer py-3 pr-1 md:py-2 [&>svg]:hidden' /* [&>svg]:hidden tira o "check" invisível do CommandItem, que reservava 24 px à direita */
                   value={`line-${r.properties.routeId}`}
                   onSelect={() => onSelectRoute(r)}
                 >
@@ -149,7 +149,7 @@ const ListContent = ({
                     {/* bolinha, nome e tipo na mesma linha, centralizados na vertical */}
                     <div className='flex items-center gap-2'>
                       <span
-                        className='size-2.5 shrink-0 rounded-full'
+                        className='size-2.5 shrink-0 translate-y-0.5 rounded-full' /* 2 px abaixo do centro da caixa = centro visual das letras */
                         style={{ background: r.properties.color }}
                       />
                       <span className='min-w-0 flex-1 text-base leading-tight font-medium'>
@@ -176,7 +176,7 @@ const ListContent = ({
               {filteredStops.map((s) => (
                 <CommandItem
                   key={s.stopId}
-                  className='cursor-pointer py-2.5 md:py-1.5'
+                  className='cursor-pointer py-2.5 pr-1 md:py-1.5 [&>svg]:hidden'
                   value={`stop-${s.stopId}`}
                   onSelect={() => {
                     onSelectStop(s);
