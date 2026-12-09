@@ -143,6 +143,58 @@ trecho sem viagem direta; 400 `from`/`to` ausentes ou iguais) viram `StaticQuery
 `getStopById`, `getRouteById`, `check`. Comportamentos herdados de propósito: grade e
 próximas partidas ignoram dias de serviço; só `getRouteTrips` filtra pelo `calendar`.
 
+### Paridade com a API (Fase 4)
+
+`src/static/api.parity.test.ts` compara o módulo estático com a API real: rotas, paradas,
+paradas/sentidos por linha, viagens de hoje, **todos** os pares de paradas no tempo de viagem
+(com e sem sentido, ~500+ chamadas), grade e próximas partidas de **todas** as paradas (com
+e sem filtro de rota, `next` padrão e 20) e os erros 400/404. Fica fora do `npm test`.
+
+Como rodar (um comando, no **backend**):
+
+```bash
+npm run parity        # banco descartável + API na porta 3002 + testes do frontend; limpa tudo no fim
+npm run parity -- --serve   # só sobe a API de paridade (Ctrl+C apaga o banco)
+```
+
+`src/scripts/parity.ts` cria o banco `gtfs_parity_tmp` no mesmo servidor do `DATABASE_URL`
+(o seu banco não é tocado), importa `data/gtfs_metrofor`, sobe a API e roda
+`npm run test:parity` do frontend contra ela. Assim API e JSON saem do **mesmo feed** e só a
+lógica (SQL x TS) é comparada. Se um dia a execução for interrompida à força e sobrar o
+banco, o próximo `npm run parity` o recria.
+
+**Resultado (2026-12-09): 9/9 passando** — SQL e TS devolvem respostas idênticas. Diferenças
+esperadas e já tratadas no teste: label de sentido sem espaços, `stop` só com os 5 campos
+usados e ordem de viagens com a mesma saída (indefinida no SQL).
+
+### ⚠️ O banco local não é igual ao feed (.txt)
+
+Ao rodar a paridade contra o **seu banco local** (`gtfs_fortaleza`, o que a API serve hoje) as
+respostas divergem, por causa dos **dados**, não da lógica:
+
+| Diferença | Detalhe |
+|---|---|
+| Correções manuais de paradas (Sobral) | 53 Novo Recanto (1955 m), 54 Grendene (788 m), 55 Alto da Brasilia (225 m), 56 Campo dos Velhos (755 m), 57 Junco (1244 m), 60 Cohab II (287 m) e nomes "Cohab II/III" (o feed traz "Cohab Ii/Iii"); Parangaba 5 e 31 com ajustes de 8 e 32 m. |
+| Tipo da rota | Linha Sul (rota 1): `routeType` 1 no banco, 0 no feed. |
+| Banco desatualizado | `routeUrl` das 7 rotas é a versão antiga; horários do **Cariri** (26 viagens, ex.: 43→44 leva 4 min no banco e 5 no feed) e 4 viagens da Linha Sul diferem. O `.txt` (baixado em 25/11) parece mais novo. |
+| Ainda errada nos dois | 48 Escola (Cariri), 274 m do lugar oficial. |
+
+Consequência: o JSON gerado do `.txt` **não mostra o mesmo que o app mostra hoje** (paradas de
+Sobral nos lugares errados, horários do Cariri diferentes). Antes de entregar o modo estático
+é preciso decidir qual é a fonte da verdade (ver "Decisão pendente").
+
+### Decisão pendente
+
+Como tratar essas correções manuais e a defasagem do banco? Opções:
+
+1. **Overrides versionados:** um arquivo (ex.: `data/overrides/stops.json`) com as correções
+   (coordenadas/nomes/`routeType`), aplicado pelo gerador `export:static-json`, e opcionalmente
+   pelo `import:gtfs` (as correções sobrevivem a reimportar o feed). `validate:reference` passa a
+   conferir o resultado final.
+2. **Gerar o JSON a partir do banco** (`export:static-json --from-db`): herda as correções, mas
+   também a defasagem, e passa a depender de Postgres.
+3. **Só o feed:** aceitar paradas de Sobral fora do lugar no modo estático (não recomendado).
+
 ## Baseline (Fase 0, 2026-12-09)
 
 | Repo | Resultado |
@@ -165,7 +217,7 @@ Marcar `[x]` ao concluir, com o commit/branch.
 - [x] **Fase 2 — gerador (backend)** (`npm run export:static-json`; JSON em `public/data/`). `export:static-json`, lê os `.txt`, escreve `public/data/{fortaleza,sobral,cariri}.json`. `trim` nos headsigns, chave sempre `stopId`. Com testes. API intacta.
 - [x] **Fase 2b — validação contra referência (backend)** (`npm run validate:reference`). Script que compara paradas do feed com os GeoJSON de referência (nomes normalizados e distância entre coordenadas) e aponta divergências. Só relatório: não altera dado nenhum.
 - [x] **Fase 3 — consultas puras (frontend)** (`src/static/queries.ts`, ainda não ligado ao app). Porta a lógica de `queries.ts` e dos controllers para funções TS puras, com `now` injetado: rotas, paradas da linha (viagem mais completa por sentido), viagens de hoje (`calendar`), tempo de viagem (mín/mediana/máx), grade e próximos horários. Ainda não ligado ao app. Testes portados, com casos de borda (horário > 24h, parada compartilhada de Sobral).
-- [ ] **Fase 4 — teste de paridade.** Compara, para toda rota e parada, a resposta do módulo estático com a da API real (backend local). Rede de segurança contra divergência.
+- [x] **Fase 4 — teste de paridade** (`npm run parity` no backend). Compara, para toda rota e parada, a resposta do módulo estático com a da API real (backend local). Rede de segurança contra divergência.
 - [ ] **Fase 5 — seletor de fonte de dados.** `services/*Service.ts` despacha por `VITE_DATA_SOURCE=api|static` (padrão `api`). Hooks, componentes e tipos não mudam.
 - [ ] **Fase 6 — carregamento e cache.** Estratégia de fetch dos JSON, `staleTime`, helper de "agora" em Fortaleza.
 - [ ] **Fase 7 — build e deploy estático.** `build:static`, `base` do Vite, hospedagem, GitHub Action opcional para regenerar JSON quando o feed mudar.
