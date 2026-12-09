@@ -102,6 +102,27 @@ passar no validador. Saída determinística: reexecutar sem mudar o feed não ge
 Tamanho atual: ~156 kB no total (~27 kB com gzip); totais conferem com o feed
 (339 viagens, 64 paradas, 3.877 passagens).
 
+### Resultado da validação contra a referência (2026-12-09)
+
+`npm run validate:reference` (casa por nome, depois por proximidade; limite de 150 m).
+Só relata, **nenhum dado foi alterado**. Divergências no feed atual:
+
+| Rota | Parada do feed | Distância do lugar oficial |
+|---|---|---|
+| 4 (Sobral Norte) | 53 Novo Recanto | 1955 m |
+| 4 | 54 Grendene | 788 m |
+| 4 | 55 Alto Da Brasilia | 225 m |
+| 4 | 56 Campo Dos Velhos | 755 m |
+| 4 | 57 Junco | 1244 m |
+| 5 (Sobral Sul) | 60 Cohab Ii | 287 m |
+| 6 (Cariri) | 48 Escola | 274 m |
+
+Todo o resto fica a ≤ 64 m. Os nomes diferem só em grafia ("Boulevar Do Arco",
+"Alto Da Brasilia" x "Alto da Brasil", maiúsculas, sem acento). Conclusão: as
+coordenadas do `stops.txt` de Sobral Norte estão claramente fora do lugar. Quem desenha
+essas paradas no mapa com a coordenada do feed (API ou JSON estático) as coloca errado;
+corrigir isso é uma decisão à parte (não faz parte do plano do modo estático).
+
 ## Baseline (Fase 0, 2026-12-09)
 
 | Repo | Resultado |
@@ -122,7 +143,7 @@ Marcar `[x]` ao concluir, com o commit/branch.
 - [x] **Fase 0 — baseline e este documento.** Sem mudança de código.
 - [x] **Fase 1 — contrato do JSON** (`src/static/`). Formato por cidade (rotas, paradas, viagens com horários por parada, direções) e tipos TS. Atenção: `cityId` não existe no GTFS (é coluna do banco); o gerador precisa de um mapa rota → cidade. Só documentação e tipos.
 - [x] **Fase 2 — gerador (backend)** (`npm run export:static-json`; JSON em `public/data/`). `export:static-json`, lê os `.txt`, escreve `public/data/{fortaleza,sobral,cariri}.json`. `trim` nos headsigns, chave sempre `stopId`. Com testes. API intacta.
-- [ ] **Fase 2b — validação contra referência (backend).** Script que compara paradas do feed com os GeoJSON de referência (nomes normalizados e distância entre coordenadas) e aponta divergências. Só relatório: não altera dado nenhum.
+- [x] **Fase 2b — validação contra referência (backend)** (`npm run validate:reference`). Script que compara paradas do feed com os GeoJSON de referência (nomes normalizados e distância entre coordenadas) e aponta divergências. Só relatório: não altera dado nenhum.
 - [ ] **Fase 3 — consultas puras (frontend).** Porta a lógica de `queries.ts` e dos controllers para funções TS puras, com `now` injetado: rotas, paradas da linha (viagem mais completa por sentido), viagens de hoje (`calendar`), tempo de viagem (mín/mediana/máx), grade e próximos horários. Ainda não ligado ao app. Testes portados, com casos de borda (horário > 24h, parada compartilhada de Sobral).
 - [ ] **Fase 4 — teste de paridade.** Compara, para toda rota e parada, a resposta do módulo estático com a da API real (backend local). Rede de segurança contra divergência.
 - [ ] **Fase 5 — seletor de fonte de dados.** `services/*Service.ts` despacha por `VITE_DATA_SOURCE=api|static` (padrão `api`). Hooks, componentes e tipos não mudam.
