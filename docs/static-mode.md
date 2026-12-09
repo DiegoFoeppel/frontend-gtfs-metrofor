@@ -10,7 +10,7 @@ adicionado ao lado e escolhido por variável de ambiente.
 
 ## Princípios
 
-1. O modo `api` continua sendo o padrão e **não muda até a Fase 5**.
+1. O modo `api` continua sendo o padrão (`VITE_DATA_SOURCE` ausente = `api`). O modo `static` é opt-in desde a Fase 5.
 2. Cada fase é um commit/branch pequeno, com testes, lint e build verdes antes de seguir.
 3. O que o backend faz hoje (SQL) é a **referência**. O modo estático devolve exatamente
    o mesmo formato de resposta.
@@ -259,7 +259,7 @@ Marcar `[x]` ao concluir, com o commit/branch.
 - [x] **Fase 3 — consultas puras (frontend)** (`src/static/queries.ts`, ainda não ligado ao app). Porta a lógica de `queries.ts` e dos controllers para funções TS puras, com `now` injetado: rotas, paradas da linha (viagem mais completa por sentido), viagens de hoje (`calendar`), tempo de viagem (mín/mediana/máx), grade e próximos horários. Ainda não ligado ao app. Testes portados, com casos de borda (horário > 24h, parada compartilhada de Sobral).
 - [x] **Fase 4 — teste de paridade** (`npm run parity` no backend). Compara, para toda rota e parada, a resposta do módulo estático com a da API real (backend local). Rede de segurança contra divergência.
 - [x] **Fase 2c — super check e enriquecimento com a referência** (`validate:reference`, `src/static/enrich.ts`).
-- [ ] **Fase 5 — seletor de fonte de dados.** `services/*Service.ts` despacha por `VITE_DATA_SOURCE=api|static` (padrão `api`). Hooks, componentes e tipos não mudam.
+- [x] **Fase 5 — seletor de fonte de dados.** `services/*Service.ts` despacha por `VITE_DATA_SOURCE=api|static` (padrão `api`). Hooks, componentes e tipos não mudam.
 - [ ] **Fase 6 — carregamento e cache.** Estratégia de fetch dos JSON, `staleTime`, helper de "agora" em Fortaleza.
 - [ ] **Fase 7 — build e deploy estático.** `build:static`, `base` do Vite, hospedagem, GitHub Action opcional para regenerar JSON quando o feed mudar.
 - [ ] **Fase 8 — documentação.** Atualizar os dois `CLAUDE.md` e READMEs; remover código morto só se o dual-mode estiver estável.
