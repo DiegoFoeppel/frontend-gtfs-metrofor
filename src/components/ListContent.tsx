@@ -141,17 +141,18 @@ const ListContent = ({
               {filteredRoutes.map((r) => (
                 <CommandItem
                   key={r.properties.routeId}
-                  className='cursor-pointer py-3 pr-1 md:py-2 [&>svg]:hidden' /* [&>svg]:hidden tira o "check" invisível do CommandItem, que reservava 24 px à direita */
+                  className='cursor-pointer gap-3 py-3 pr-1 md:py-2 [&>svg]:hidden' /* [&>svg]:hidden tira o "check" invisível do CommandItem, que reservava 24 px à direita */
                   value={`line-${r.properties.routeId}`}
                   onSelect={() => onSelectRoute(r)}
                 >
-                  <div className='flex w-full min-w-0 flex-col gap-1'>
-                    {/* bolinha, nome e tipo na mesma linha, centralizados na vertical */}
+                  {/* CommandItem é um flex em linha (items-center): a bolinha fica numa coluna
+                      própria, centralizada na altura de todo o conteúdo */}
+                  <span
+                    className='size-3 shrink-0 rounded-full'
+                    style={{ background: r.properties.color }}
+                  />
+                  <div className='flex min-w-0 flex-1 flex-col gap-1'>
                     <div className='flex items-center gap-2'>
-                      <span
-                        className='size-2.5 shrink-0 translate-y-0.5 rounded-full' /* 2 px abaixo do centro da caixa = centro visual das letras */
-                        style={{ background: r.properties.color }}
-                      />
                       <span className='min-w-0 flex-1 text-base leading-tight font-medium'>
                         {r.properties.name}
                       </span>
@@ -160,8 +161,7 @@ const ListContent = ({
                         className='shrink-0 text-sm text-muted-foreground'
                       />
                     </div>
-                    {/* direções e estações alinhadas ao texto do nome (largura da bolinha + espaço) */}
-                    <div className='flex flex-col gap-0.5 pl-[1.125rem] text-sm text-muted-foreground'>
+                    <div className='flex flex-col gap-0.5 text-sm text-muted-foreground'>
                       <LineDirections line={r} />
                       <LineStopCount line={r} />
                     </div>
