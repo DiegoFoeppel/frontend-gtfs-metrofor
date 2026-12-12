@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { api } from "@/api/axios";
 import { getRoutes, getRouteTrips, getStopsByRouteId, getTravelTime } from "@/services/routesService";
 import { getStops, getStopTimetables } from "@/services/stopsService";
@@ -12,6 +12,11 @@ const bodyOf = (url: string) => {
 const okFetch = vi.fn(async (url: string) => {
   const body = bodyOf(url);
   return { ok: body !== null, status: body ? 200 : 404, json: async () => JSON.parse(body ?? "null") };
+});
+
+// O .env local pode ligar o modo estático; os testes partem do padrão (api) e trocam por stub.
+beforeEach(() => {
+  vi.stubEnv("VITE_DATA_SOURCE", "api");
 });
 
 afterEach(() => {
