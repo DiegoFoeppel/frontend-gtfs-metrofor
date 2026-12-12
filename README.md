@@ -1,73 +1,64 @@
-# React + TypeScript + Vite
+# Metrofor – horários e linhas
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Mapa e horários do **Metrofor** (metrô e VLT do Ceará): Fortaleza, Sobral e Cariri. Projeto
+independente, sem vínculo com o Metrofor.
 
-Currently, two official plugins are available:
+- Mapa com as linhas e estações de cada cidade
+- Busca por linha ou estação e botão "estação perto de mim"
+- Próximos trens e grade de horários por estação (em horário de Fortaleza)
+- Itinerário da linha, por sentido, e tempo de viagem
+- Tema claro/escuro; funciona no celular (painel inferior) e no desktop (painel lateral)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Como funciona
 
-## React Compiler
+É um app estático: não há backend em produção. O feed GTFS do Metrofor é convertido em um
+JSON por cidade (`public/data/{fortaleza,sobral,cariri}.json`) e o navegador faz as consultas
+(`src/static/queries.ts`). O modo com API (backend separado) ainda existe, mas não é o padrão
+de produção.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Stack: React 19, TypeScript, Vite, Tailwind v4, MapLibre GL (mapa base do OpenFreeMap),
+TanStack Query, Vitest.
 
-## Expanding the ESLint configuration
+## Rodando localmente
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Crie um `.env` (ele não vai para o Git):
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```env
+# "static" lê public/data/*.json; qualquer outro valor (ou ausente) usa a API
+VITE_DATA_SOURCE=static
+# Só no modo api: URL do backend GTFS
+# VITE_API_URL=http://localhost:3000
 ```
+
+Outros comandos: `npm test`, `npm run lint`, `npm run build`, `npm run test:parity`
+(compara o modo estático com a API real; exige o backend no ar).
+
+## Deploy (Vercel)
+
+Defina `VITE_DATA_SOURCE=static` em Project Settings → Environment Variables. Variáveis `VITE_*`
+entram no build, então mudar o valor exige um novo deploy. O `vercel.json` só define o cache de
+`/data/*`.
+
+## Dados
+
+- Feed GTFS do Metrofor, licença
+  [Creative Commons Attribution (CC BY)](https://opendefinition.org/licenses/cc-by/).
+  Os JSON em `public/data/` são derivados dele (com correções e dados de referência), então a
+  atribuição continua valendo.
+- Mapa base: © OpenStreetMap contributors, via OpenFreeMap e OpenMapTiles.
+- Os JSON são gerados pelo repositório do backend (`npm run export:static-json`). Detalhes do
+  formato e das decisões em [`docs/static-mode.md`](docs/static-mode.md).
+
+## Apoie
+
+Se o app te ajuda, dá para apoiar a hospedagem pela janela "Sobre e fontes" dentro do app.
+
+## Licença
+
+A definir. Enquanto não houver um arquivo `LICENSE`, valem os direitos autorais padrão sobre o
+código. Os dados seguem a licença do feed original (CC BY).
