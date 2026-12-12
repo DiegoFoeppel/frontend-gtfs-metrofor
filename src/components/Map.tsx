@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import { Map } from "@/components/ui/map";
 import { cities } from "@/data";
 import { useStops } from "@/hooks/stops";
@@ -15,6 +15,15 @@ import { Button } from "./ui/button";
 
 const SIDEBAR_WIDTH = 384; // md:w-96
 const NO_PADDING: CameraPadding = { top: 0, bottom: 0, left: 0, right: 0 };
+
+const subscribeResize = (cb: () => void) => {
+  window.addEventListener("resize", cb);
+  return () => window.removeEventListener("resize", cb);
+};
+
+/** Altura da janela atualizada ao girar o aparelho / mudar a barra do navegador. */
+const useViewportHeight = () =>
+  useSyncExternalStore(subscribeResize, () => window.innerHeight, () => 800);
 
 export function MapExample() {
   const [selectedStop, setSelectedStop] = useState<Stop | null>(null);
@@ -35,13 +44,14 @@ export function MapExample() {
   const routes = (fullRoutes?.features ?? []) as unknown as CompleteRoute[];
 
   // Área do mapa coberta pelo painel, para a câmera centralizar no espaço livre.
+  const viewportHeight = useViewportHeight();
   const padding = useMemo<CameraPadding>(() => {
     if (isMobile) {
-      const h = isOpen ? window.innerHeight * 0.5 : 132;
+      const h = isOpen ? viewportHeight * 0.5 : 132;
       return { ...NO_PADDING, bottom: Math.round(h) };
     }
     return isOpen ? { ...NO_PADDING, left: SIDEBAR_WIDTH } : NO_PADDING;
-  }, [isOpen, isMobile]);
+  }, [isOpen, isMobile, viewportHeight]);
 
   const stopCenter = useMemo<[number, number] | null>(
     () => (selectedStop ? [selectedStop.stopLon, selectedStop.stopLat] : null),

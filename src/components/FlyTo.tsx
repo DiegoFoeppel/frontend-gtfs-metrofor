@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { LngLatBounds } from "maplibre-gl";
+import { LngLatBounds, type Map as MapLibreMap } from "maplibre-gl";
 import { useMap } from "./ui/map";
 import type { CameraPadding } from "@/types";
 
@@ -11,6 +11,20 @@ type Props = {
   /** Área coberta pelo painel (lateral no desktop, inferior no mobile). */
   padding: CameraPadding;
 };
+
+// Área de referência (desktop) onde o zoom padrão da cidade foi ajustado. Em áreas
+// menores o zoom diminui para a cidade continuar à vista.
+const REF_W = 700;
+const REF_H = 500;
+
+/** Reduz o zoom da cidade conforme o espaço realmente livre (tela menos painel). */
+function zoomForViewport(map: MapLibreMap, base: number, p: CameraPadding) {
+  const { clientWidth: w, clientHeight: h } = map.getContainer();
+  const freeW = Math.max(w - p.left - p.right, 1);
+  const freeH = Math.max(h - p.top - p.bottom, 1);
+  const shrink = Math.min(1, freeW / REF_W, freeH / REF_H);
+  return base + Math.log2(shrink);
+}
 
 /** Controla a câmera: cidade → estação → linha, respeitando o painel aberto. */
 export function MapCamera({
@@ -33,7 +47,7 @@ export function MapCamera({
     if (!map || !isLoaded) return;
     map.flyTo({
       center: [cityLng, cityLat],
-      zoom: cityZoom,
+      zoom: zoomForViewport(map, cityZoom, paddingRef.current),
       padding: paddingRef.current,
       duration: 1000,
       essential: true,
@@ -69,6 +83,9 @@ export function MapCamera({
       },
       duration: 800,
       maxZoom: 15,
+      // O flyTo grava o padding do painel no mapa; sem isto o fitBounds soma os dois e, em
+      // tela pequena, "Map cannot fit within canvas" faz ele não enquadrar a linha.
+      absolutePadding: true,
     });
   }, [map, isLoaded, lineCoords]);
 
