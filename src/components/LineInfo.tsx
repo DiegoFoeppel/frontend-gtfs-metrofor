@@ -11,6 +11,9 @@ import { LineSummary } from "./LineSummary";
 import { useNowMinutes } from "@/hooks/useNow";
 import { estimateTrains } from "@/lib/trains";
 import { toMinutes } from "@/lib/time";
+import { DEFAULT_SUNDAY, getCity, noticeApplies, routeNotices } from "@/config/cities";
+import { cityOfStop } from "@/lib/geo";
+import { NoticeBox } from "./Notice";
 import { useServiceDate } from "@/hooks/useServiceDate";
 import { DateSelector } from "./DateSelector";
 import type { LineInfoProps, LineStopsResponse, StopTimetables } from "@/types";
@@ -78,6 +81,15 @@ const LineInfo = ({ line, clearLine }: LineInfoProps) => {
 
   const color = line.properties.color;
 
+  // a cidade sai das paradas da própria linha
+  const city = data?.stops[0] ? cityOfStop(data.stops[0]) : null;
+  const sunday = (city && getCity(city).sunday) || undefined;
+  const notices = city ? routeNotices(city, [line.properties.routeId], service.date) : [];
+  if (!service.hasService && sunday) {
+    notices.push(sunday.long);
+    if (sunday.extra && noticeApplies(sunday.extra, service.date)) notices.push(sunday.extra.text);
+  }
+
   const header = (
     <PanelHeader
       title={line.properties.name}
@@ -140,6 +152,12 @@ const LineInfo = ({ line, clearLine }: LineInfoProps) => {
         />
       )}
 
+      {notices.map((text) => (
+        <div key={text} className="mb-3">
+          <NoticeBox>{text}</NoticeBox>
+        </div>
+      ))}
+
       <TravelTime
 
         key={direction}
@@ -174,6 +192,7 @@ const LineInfo = ({ line, clearLine }: LineInfoProps) => {
         departuresError={departuresQuery.isError}
         now={now}
         noService={!service.hasService}
+        noServiceText={(sunday ?? DEFAULT_SUNDAY).short}
         isToday={service.isToday}
       />
     </div>

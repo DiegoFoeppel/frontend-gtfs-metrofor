@@ -38,10 +38,10 @@ describe("getDataSource", () => {
 });
 
 describe("loadStaticFeed", () => {
-  it("carrega as 3 cidades pela base informada", async () => {
+  it("carrega as 4 cidades pela base informada", async () => {
     const feed = await loadStaticFeed("/app/", okFetch);
-    expect(okFetch.mock.calls.map((c) => c[0]).sort()).toEqual(["/app/data/cariri.json", "/app/data/fortaleza.json", "/app/data/sobral.json"]);
-    expect(feed.routes).toHaveLength(7);
+    expect(okFetch.mock.calls.map((c) => c[0]).sort()).toEqual(["/app/data/cariri.json", "/app/data/fortaleza.json", "/app/data/recife.json", "/app/data/sobral.json"]);
+    expect(feed.routes).toHaveLength(12);
   });
 
   it("erro de HTTP vira mensagem clara", async () => {
@@ -61,7 +61,7 @@ describe("getStaticFeed", () => {
     const a = await getStaticFeed();
     const b = await getStaticFeed();
     expect(a).toBe(b);
-    expect(okFetch).toHaveBeenCalledTimes(3);
+    expect(okFetch).toHaveBeenCalledTimes(4);
   });
 });
 
@@ -80,8 +80,8 @@ describe("services", () => {
     const get = vi.spyOn(api, "get");
 
     const routes = await getRoutes();
-    expect(routes).toHaveLength(7);
-    expect((await getStops()).length).toBe(64);
+    expect(routes).toHaveLength(12);
+    expect((await getStops()).length).toBe(100);
 
     const line = await getStopsByRouteId("4", 0);
     expect(line.stops.length).toBeGreaterThan(5);
@@ -121,9 +121,9 @@ describe("prefetchStaticFeed", () => {
     vi.stubEnv("VITE_DATA_SOURCE", "static");
     vi.stubGlobal("fetch", okFetch);
     prefetchStaticFeed();
-    expect(okFetch).toHaveBeenCalledTimes(3);
+    expect(okFetch).toHaveBeenCalledTimes(4);
     await getRoutes();
-    expect(okFetch).toHaveBeenCalledTimes(3);
+    expect(okFetch).toHaveBeenCalledTimes(4);
   });
 
   it("falha no prefetch não gera erro não tratado e a próxima carga tenta de novo", async () => {
@@ -133,6 +133,6 @@ describe("prefetchStaticFeed", () => {
     prefetchStaticFeed();
     await new Promise((r) => setTimeout(r, 0));
     vi.stubGlobal("fetch", okFetch);
-    expect(await getRoutes()).toHaveLength(7);
+    expect(await getRoutes()).toHaveLength(12);
   });
 });

@@ -6,6 +6,9 @@ import { useDelayedLoading } from "@/hooks/useDelayedLoading";
 import type { Stop, StopTimetables, Timetable } from "@/types";
 import { useNowMinutes } from "@/hooks/useNow";
 import { formatEta, nextTrain, toMinutes } from "@/lib/time";
+import { DEFAULT_SUNDAY, getCity, noticeApplies, routeNotices } from "@/config/cities";
+import { cityOfStop } from "@/lib/geo";
+import { NoticeBox } from "./Notice";
 import { useServiceDate } from "@/hooks/useServiceDate";
 import { DateSelector } from "./DateSelector";
 import { cn } from "cn";
@@ -26,6 +29,11 @@ export const StopContent = ({ stop, clearStop }: Props) => {
   const showLoader = useDelayedLoading(isLoading, 200);
   const now = useNowMinutes();
   const timetables = data?.timetables ?? [];
+
+  const city = cityOfStop(stop);
+  const sunday = getCity(city).sunday ?? DEFAULT_SUNDAY;
+  const sundayExtra = getCity(city).sunday?.extra;
+  const notices = routeNotices(city, timetables.map((t) => t.routeId), service.date);
 
   const header = (
     <PanelHeader
@@ -56,7 +64,8 @@ export const StopContent = ({ stop, clearStop }: Props) => {
   } else if (!service.hasService) {
     body = (
       <p className='py-6 text-center text-sm text-muted-foreground'>
-        Não há operação aos domingos.
+        {sunday.long}
+        {sundayExtra && noticeApplies(sundayExtra, service.date) && ` ${sundayExtra.text}`}
       </p>
     );
   } else if (isLoading) {
@@ -148,6 +157,9 @@ export const StopContent = ({ stop, clearStop }: Props) => {
         date={service.date}
         onChange={service.setDate}
       />
+      {notices.map((text) => (
+        <NoticeBox key={text}>{text}</NoticeBox>
+      ))}
       {body}
     </div>
   );

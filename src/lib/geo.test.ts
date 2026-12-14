@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { distanceMeters, nearestStop } from "./geo";
+import { distanceMeters, nearestStop, cityOfStop } from "./geo";
 import type { Stop } from "@/types";
 
 const stop = (id: string, lat: number, lon: number): Stop => ({
@@ -42,5 +42,13 @@ describe("nearestStop", () => {
 
   it("retorna null sem estações", () => {
     expect(nearestStop([], -3.73, -38.54)).toBeNull();
+  });
+});
+
+describe("cityOfStop", () => {
+  const at = (stopLat: number, stopLon: number) => ({ stopId: "x", stopCode: "", stopName: "x", stopLat, stopLon });
+  it("usa a cidade de centro mais próximo", () => {
+    expect(cityOfStop(at(-3.77, -38.56))).toBe("fortaleza");
+    expect(cityOfStop(at(-8.28, -35.03))).toBe("recife"); // Cabo, o ponto mais afastado
   });
 });

@@ -15,6 +15,7 @@ type Props = {
   /** Minutos desde a meia-noite (Fortaleza). */
   now: number;
   noService?: boolean;
+  noServiceText?: string;
   isToday?: boolean;
   trains?: TrainPosition[];
 };
@@ -29,6 +30,7 @@ export function LineItinerary({
   departuresError = false,
   now,
   noService = false,
+  noServiceText = "Sem operação aos domingos",
   isToday = true,
   trains = [],
 }: Props) {
@@ -75,7 +77,7 @@ export function LineItinerary({
                 <span className={cn("text-base", terminal && "font-semibold")}>
                   {stop.stopName}
                 </span>
-                {active && (
+                {active && stop.stopCode && (
                   <span
                     className='shrink-0 rounded border px-1.5 text-sm text-muted-foreground'
                     title='Código da estação'
@@ -90,7 +92,7 @@ export function LineItinerary({
                 <div className='mt-2 text-base md:text-sm'>
                   {noService ? (
                     // Prioridade sobre as partidas: há horários na grade mesmo no domingo.
-                    <span>Sem operação aos domingos</span>
+                    <span>{noServiceText}</span>
                   ) : loadingDepartures ? (
                     <span>...</span>
                   ) : departuresError ? (

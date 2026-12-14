@@ -1,3 +1,4 @@
+import { CITIES, type City } from "@/config/cities";
 import type { Stop } from "@/types";
 
 /** Distância em metros entre dois pontos (fórmula de Haversine). */
@@ -15,6 +16,13 @@ export function distanceMeters(
     Math.sin(dLat / 2) ** 2 +
     Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(dLon / 2) ** 2;
   return 2 * R * Math.asin(Math.sqrt(a));
+}
+
+/** Cidade da parada: a de centro mais próximo (as redes ficam longe umas das outras). */
+export function cityOfStop(stop: Stop): City {
+  const distance = ({ center: [lon, lat] }: (typeof CITIES)[number]) =>
+    distanceMeters(stop.stopLat, stop.stopLon, lat, lon);
+  return CITIES.reduce((best, c) => (distance(c) < distance(best) ? c : best)).value;
 }
 
 export function nearestStop(

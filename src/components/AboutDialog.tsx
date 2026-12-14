@@ -9,6 +9,7 @@ import {
   DialogTitle,
 } from "./ui/dialog";
 import { ABOUT } from "@/config/about";
+import { isAvailableCity } from "@/config/cities";
 
 const linkClass = "underline underline-offset-3 hover:text-foreground";
 
@@ -50,6 +51,7 @@ function CopyPix({ value }: { value: string }) {
 /** Botão discreto que abre a janela com aviso de projeto independente, fontes dos dados e apoio. */
 export default function AboutDialog() {
   const [open, setOpen] = useState(false);
+  const hasRecife = isAvailableCity("recife");
 
   return (
     <>
@@ -68,7 +70,7 @@ export default function AboutDialog() {
           <DialogHeader>
             <DialogTitle>Sobre e fontes</DialogTitle>
             <DialogDescription>
-              Projeto independente, sem vínculo com o Metrofor nem com o Governo do Ceará.
+              Projeto independente, sem vínculo com o Metrofor, a CBTU nem com qualquer governo.
             </DialogDescription>
           </DialogHeader>
 
@@ -78,7 +80,16 @@ export default function AboutDialog() {
               Horários e trajetos podem mudar sem aviso e as posições dos trens são
               estimadas pelos horários, não em tempo real. Em caso de dúvida, confira nos
               canais oficiais do{" "}
-              <ExternalLinkText href='https://www.ce.gov.br/metrofor/'>Metrofor</ExternalLinkText>.
+              <ExternalLinkText href='https://www.ce.gov.br/metrofor/'>Metrofor</ExternalLinkText>
+              {hasRecife && (
+                <>
+                  {" "}ou da{" "}
+                  <ExternalLinkText href='https://www.gov.br/cbtu/pt-br/servicos/cbtu-recife'>
+                    CBTU Recife
+                  </ExternalLinkText>
+                </>
+              )}
+              .
             </p>
           </section>
 
@@ -86,7 +97,7 @@ export default function AboutDialog() {
             <h3 className='font-medium'>Fontes dos dados</h3>
             <ul className='list-disc space-y-1.5 pl-4 text-muted-foreground'>
               <li>
-                Horários, linhas e viagens: feed GTFS publicado pelo Metrofor.
+                Horários, linhas e viagens no Ceará: feed GTFS publicado pelo Metrofor.
               </li>
               <li>
                 Mapas e estações de Sobral e do Cariri: mapas do site do Metrofor.
@@ -97,6 +108,12 @@ export default function AboutDialog() {
                 12.527/2011). Fonte: Prefeitura Municipal de Fortaleza - Fortaleza em
                 Mapas (Ipplan Fortaleza). Acesso via API de Dados Abertos.
               </li>
+              {hasRecife && (
+                <li>
+                  Metrô e VLT do Recife: feed GTFS publicado pelo Grande Recife Consórcio de
+                  Transporte (usamos só as linhas da CBTU, com nomes e cores ajustados).
+                </li>
+              )}
               <li>
                 Mapa base: OpenFreeMap © OpenMapTiles, dados do OpenStreetMap.
               </li>

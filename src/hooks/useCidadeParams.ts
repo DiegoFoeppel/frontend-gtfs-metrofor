@@ -1,4 +1,4 @@
-import { DEFAULT_CITY, getCity, isCity, type City } from "@/config/cities";
+import { DEFAULT_CITY, getCity, isAvailableCity, type City } from "@/config/cities";
 import { useSearchParams } from "react-router";
 
 export function useCidadeParam() {
@@ -6,7 +6,7 @@ export function useCidadeParam() {
   const rawCidade = searchParams.get("cidade");
 
   // Se não houver parâmetro ou for inválido, faz fallback seguro para a cidade padrão
-  const cidade = isCity(rawCidade) ? rawCidade : DEFAULT_CITY;
+  const cidade = isAvailableCity(rawCidade) ? rawCidade : DEFAULT_CITY;
 
   const { center, zoom } = getCity(cidade);
 

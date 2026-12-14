@@ -12,8 +12,7 @@ import type { StaticCityData } from "./types";
 
 // Consultas sobre os JSON reais de public/data: invariantes que não dependem
 // de horários específicos (a paridade exata com a API é a Fase 4).
-// Ceará: o app ainda não carrega Recife (entra com a cidade em config/cities.ts)
-const raw = import.meta.glob(["../../public/data/*.json", "!../../public/data/recife.json"], {
+const raw = import.meta.glob("../../public/data/*.json", {
   eager: true,
   query: "?raw",
   import: "default",
@@ -22,9 +21,9 @@ const raw = import.meta.glob(["../../public/data/*.json", "!../../public/data/re
 const feed = createStaticFeed(Object.values(raw).map((r) => JSON.parse(r) as StaticCityData));
 
 describe("feed real", () => {
-  it("junta as três cidades", () => {
-    expect(getRoutes(feed)).toHaveLength(7);
-    expect(getStops(feed)).toHaveLength(64);
+  it("junta as quatro cidades", () => {
+    expect(getRoutes(feed)).toHaveLength(12);
+    expect(getStops(feed)).toHaveLength(100);
   });
 
   it.each(getRoutes(feed).map((r) => [r.routeId, r.routeLongName, r.stopCount!] as const))(

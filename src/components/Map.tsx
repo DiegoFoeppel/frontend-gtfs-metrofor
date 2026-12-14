@@ -71,7 +71,7 @@ export function MapExample() {
     return (
       <div className='flex h-dvh w-full flex-col items-center justify-center gap-2 p-6 text-center'>
         <p className='font-medium text-destructive'>
-          Não foi possível carregar os dados do Metrofor.
+          Não foi possível carregar os dados.
         </p>
         <Button variant='outline' onClick={() => window.location.reload()}>
           Tentar novamente

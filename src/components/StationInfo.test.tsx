@@ -75,6 +75,14 @@ describe("StopContent", () => {
     expect(screen.queryByText("Sentido Carlito Benevides")).not.toBeInTheDocument();
   });
 
+  it("Recife no domingo: diz que não temos os horários e, em dezembro, avisa da abertura", () => {
+    vi.setSystemTime(new Date("2026-12-20T15:00:00Z")); // domingo
+    useStopsTimetables.mockReturnValue(ready({ timetables: [] }));
+    render(<StopContent stop={{ ...stop, stopLat: -8.17, stopLon: -34.93 }} clearStop={() => {}} />);
+
+    expect(screen.getByText(/Não temos os horários de domingo/)).toHaveTextContent("das 5h às 22h");
+  });
+
   it("mostra mensagem quando a estação não tem horários", () => {
     useStopsTimetables.mockReturnValue(ready({ timetables: [] }));
     render(<StopContent stop={stop} clearStop={() => {}} />);
