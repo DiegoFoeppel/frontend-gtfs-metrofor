@@ -1,21 +1,16 @@
-import { cities } from "@/data";
+import { DEFAULT_CITY, getCity, isCity, type City } from "@/config/cities";
 import { useSearchParams } from "react-router";
-
-const CIDADES_VALIDAS = ["fortaleza", "cariri", "sobral"] as const;
-type CidadeId = (typeof CIDADES_VALIDAS)[number];
 
 export function useCidadeParam() {
   const [searchParams, setSearchParams] = useSearchParams();
   const rawCidade = searchParams.get("cidade");
 
-  // Se não houver parâmetro ou for inválido, faz fallback seguro para "fortaleza"
-  const cidade: CidadeId = CIDADES_VALIDAS.includes(rawCidade as CidadeId)
-    ? (rawCidade as CidadeId)
-    : "fortaleza";
+  // Se não houver parâmetro ou for inválido, faz fallback seguro para a cidade padrão
+  const cidade = isCity(rawCidade) ? rawCidade : DEFAULT_CITY;
 
-  const { center, zoom } = cities[cidade];
+  const { center, zoom } = getCity(cidade);
 
-  const setCidade = (novaCidade: CidadeId) => {
+  const setCidade = (novaCidade: City) => {
     setSearchParams(
       (prev) => {
         prev.set("cidade", novaCidade);

@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { StaticCityData } from "./types";
 import { validateStaticCityData } from "./validate";
-
-const CITIES = ["fortaleza", "sobral", "cariri"] as const;
+import { CITY_VALUES, getCity } from "@/config/cities";
 
 // Os JSON são gerados pelo backend (`npm run export:static-json`); aqui só
 // garantimos que o que foi commitado respeita o contrato.
@@ -18,11 +17,12 @@ const load = (city: string) => {
   return JSON.parse(raw[key]) as StaticCityData;
 };
 
-describe.each(CITIES)("public/data/%s.json", (city) => {
+describe.each(CITY_VALUES)("public/data/%s.json", (city) => {
   const data = load(city);
 
   it("é válido e é da cidade certa", () => {
     expect(data.city).toBe(city);
+    expect(data.cityId).toBe(getCity(city).cityId);
     expect(validateStaticCityData(data)).toEqual([]);
   });
 

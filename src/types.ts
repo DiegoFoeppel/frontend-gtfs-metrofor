@@ -41,7 +41,7 @@ export type Trip = {
   stopTimes: { stopId: string; arrival: string; departure: string }[];
 };
 
-export type City = "fortaleza" | "sobral" | "cariri";
+export type { City } from "@/config/cities";
 
 export type Direction = {
   id: number;

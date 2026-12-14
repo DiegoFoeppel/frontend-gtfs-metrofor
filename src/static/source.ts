@@ -3,11 +3,10 @@
  * JSON por cidade de `public/data/` e responde com as consultas de `queries.ts`.
  * Os services chamam `withStaticFeed` só no modo estático; o modo `api` não passa por aqui.
  */
+import { CITY_VALUES } from "@/config/cities";
 import { createStaticFeed, type StaticFeed } from "./queries";
 import { validateStaticCityData } from "./validate";
 import type { StaticCityData } from "./types";
-
-export const STATIC_CITIES = ["fortaleza", "sobral", "cariri"] as const;
 
 export type DataSource = "api" | "static";
 
@@ -20,13 +19,13 @@ export const isStaticSource = () => getDataSource() === "static";
 
 type Fetcher = (url: string) => Promise<{ ok: boolean; status: number; json(): Promise<unknown> }>;
 
-/** Baixa e valida os JSON das 3 cidades e monta o índice. Falha com mensagem clara se algo estiver errado. */
+/** Baixa e valida os JSON de todas as cidades e monta o índice. Falha com mensagem clara se algo estiver errado. */
 export async function loadStaticFeed(
   baseUrl: string = import.meta.env.BASE_URL,
   fetcher: Fetcher = (url) => fetch(url),
 ): Promise<StaticFeed> {
   const cities = await Promise.all(
-    STATIC_CITIES.map(async (city) => {
+    CITY_VALUES.map(async (city) => {
       const url = `${baseUrl}data/${city}.json`;
       const res = await fetcher(url);
       if (!res.ok) throw new Error(`Falha ao carregar ${url} (HTTP ${res.status})`);

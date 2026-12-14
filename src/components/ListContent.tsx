@@ -11,7 +11,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "./ui/select";
-import { selectCities } from "@/data";
+import { CITIES, getCity } from "@/config/cities";
 import {
   Command,
   CommandEmpty,
@@ -51,11 +51,11 @@ const ListContent = ({
   const { locate, isLocating, error: locationError } = useNearestStop(stops);
   const q = normalize(query.trim());
 
-  const cityId = selectCities.find((c) => c.value === city)?.id;
+  const { cityId } = getCity(city);
 
   // Só mostra as linhas da cidade selecionada (antes eram listadas desabilitadas).
   const cityRoutes = useMemo(
-    () => routes.filter((r) => Number(r.properties.cityId) === cityId),
+    () => routes.filter((r) => r.properties.cityId === cityId),
     [routes, cityId],
   );
 
@@ -88,7 +88,7 @@ const ListContent = ({
           Escolher cidade
         </span>
         <Select
-          items={selectCities}
+          items={CITIES}
           value={city}
           onValueChange={(v) => v && onCityChange(v as City)}
         >
@@ -98,8 +98,8 @@ const ListContent = ({
           <SelectContent>
             <SelectGroup>
               <SelectLabel>Cidade</SelectLabel>
-              {selectCities.map((item) => (
-                <SelectItem key={item.id} value={item.value}>
+              {CITIES.map((item) => (
+                <SelectItem key={item.value} value={item.value}>
                   {item.label}
                 </SelectItem>
               ))}

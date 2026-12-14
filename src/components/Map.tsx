@@ -1,6 +1,6 @@
 import { useMemo, useState, useSyncExternalStore } from "react";
 import { Map } from "@/components/ui/map";
-import { cities } from "@/data";
+import { getCity } from "@/config/cities";
 import { useStops } from "@/hooks/stops";
 import { useCompleteRoutes } from "@/hooks/use-lines";
 import { useCidadeParam } from "@/hooks/useCidadeParams";
@@ -100,11 +100,11 @@ export function MapExample() {
     setCidade(city);
   };
 
-  const cityView = cities[cidade];
+  const cityView = getCity(cidade);
 
   return (
     <div className='relative h-dvh w-full overflow-hidden'>
-      <Map center={center as [number, number]} zoom={zoom}>
+      <Map center={[...center]} zoom={zoom}>
         {routes.length > 0 && (
           <RouteExample
             routes={routes}
@@ -116,7 +116,7 @@ export function MapExample() {
           />
         )}
         <MapCamera
-          cityCenter={cityView.center as [number, number]}
+          cityCenter={cityView.center as unknown as [number, number]}
           cityZoom={cityView.zoom}
           stopCenter={stopCenter}
           lineCoords={lineCoords}

@@ -1,3 +1,4 @@
+import type { City } from "@/config/cities";
 import fortaleza from "./fortaleza.json";
 import sobral from "./sobral.json";
 import cariri from "./cariri.json";
@@ -9,64 +10,17 @@ export type Props = {
 
 export const inactiveOpacity = 0.35;
 
-export const cityView = {
-  center: [-38.565, -3.8] as [number, number],
-  zoom: 11.5,
+// traçado das linhas de cada cidade; o tipo obriga uma entrada por cidade de `config/cities`
+type LineFeature = {
+  type: string;
+  id: string;
+  geometry: { type: string; coordinates: number[][] };
+  properties: { routeId: string };
 };
 
-
+const geojsonByCity: Record<City, { features: LineFeature[] }> = { fortaleza, sobral, cariri };
 
 export const allLines = {
   type: "FeatureCollection",
-  features: [...fortaleza.features, ...sobral.features, ...cariri.features],
+  features: Object.values(geojsonByCity).flatMap((g) => g.features),
 };
-
-// type CityOption = {
-//   city: {
-//     center: [number, number],
-//     zoom: number,
-//     geojson:
-//   }
-// }
-
-export const cities = {
-  fortaleza: {
-    center: [-38.54, -3.73],
-    zoom: 11.5,
-    geojson: fortaleza,
-  },
-  sobral: {
-    center: [-40.35, -3.69],
-    zoom: 13.5,
-    geojson: sobral,
-  },
-  cariri: {
-    center: [-39.359892, -7.227816],
-    zoom: 13,
-    geojson: cariri,
-  },
-};
-
-type City = {
-  id: number;
-  label: string;
-  value: "fortaleza" | "sobral" | "cariri";
-};
-
-export const selectCities: City[] = [
-  {
-    id: 1,
-    label: "Fortaleza",
-    value: "fortaleza",
-  },
-  {
-    id: 2,
-    label: "Sobral",
-    value: "sobral",
-  },
-  {
-    id: 3,
-    label: "Cariri",
-    value: "cariri",
-  },
-];
