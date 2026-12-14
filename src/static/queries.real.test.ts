@@ -12,7 +12,8 @@ import type { StaticCityData } from "./types";
 
 // Consultas sobre os JSON reais de public/data: invariantes que não dependem
 // de horários específicos (a paridade exata com a API é a Fase 4).
-const raw = import.meta.glob("../../public/data/*.json", {
+// Ceará: o app ainda não carrega Recife (entra com a cidade em config/cities.ts)
+const raw = import.meta.glob(["../../public/data/*.json", "!../../public/data/recife.json"], {
   eager: true,
   query: "?raw",
   import: "default",
