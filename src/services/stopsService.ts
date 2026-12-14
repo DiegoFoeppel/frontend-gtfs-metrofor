@@ -18,10 +18,11 @@ export async function getStopTimetables(
   stopId: string,
   directionId?: number,
   routeId?: string,
+  date?: string,
 ): Promise<ReturnType<typeof q.getStopTimetables>> {
-  if (isStaticSource()) return withStaticFeed((f) => q.getStopTimetables(f, stopId, directionId, routeId));
+  if (isStaticSource()) return withStaticFeed((f) => q.getStopTimetables(f, stopId, directionId, routeId, undefined, undefined, date));
   const res = await api.get(`/api/stops/${stopId}/timetables`, {
-    params: { directionId, routeId },
+    params: { directionId, routeId, date },
   });
   return res.data;
 }

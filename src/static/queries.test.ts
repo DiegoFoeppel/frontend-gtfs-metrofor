@@ -79,6 +79,65 @@ const synthetic: StaticCityData = {
 const feed = createStaticFeed([synthetic]);
 const real = createStaticFeed([miniCity]);
 
+describe("dia de serviço", () => {
+  // uma viagem só de dias úteis e outra só de sábado, no mesmo trecho
+  const service = (serviceId: string, days: boolean[]) => ({
+    serviceId,
+    days: days as StaticCityData["services"][number]["days"],
+    startDate: "2026-01-01",
+    endDate: "2027-12-31",
+  });
+  const trip = (tripId: string, serviceId: string, dep: string, arr: string) => ({
+    tripId,
+    routeId: miniCity.routes[0].routeId,
+    directionId: 0,
+    headsign: "X",
+    serviceId,
+    stopTimes: [
+      [miniCity.stops[0].stopId, dep, dep] as [string, string, string],
+      [miniCity.stops[1].stopId, arr, arr] as [string, string, string],
+    ],
+  });
+  const feed = createStaticFeed([
+    {
+      ...miniCity,
+      services: [
+        service("util", [true, true, true, true, true, false, false]),
+        service("sab", [false, false, false, false, false, true, false]),
+      ],
+      trips: [trip("u", "util", "13:00:00", "13:10:00"), trip("s", "sab", "14:00:00", "14:20:00")],
+    },
+  ]);
+  const [a, b] = miniCity.stops.map((s) => s.stopId);
+  const routeId = miniCity.routes[0].routeId;
+  const WED = "2026-12-09";
+  const SAT = "2026-12-12";
+  const SUN = "2026-12-13";
+  const times = (date: string) =>
+    getStopTimetables(feed, a, undefined, undefined, new Date(), 5, date).timetables?.flatMap((t) => t.horarios);
+
+  it("grade: só as viagens do dia pedido", () => {
+    expect(times(WED)).toEqual(["13:00"]);
+    expect(times(SAT)).toEqual(["14:00"]);
+    expect(times(SUN)).toEqual([]);
+  });
+
+  it("sem data, usa o dia de `now`: próximas partidas de sábado", () => {
+    const now = new Date(`${SAT}T15:00:00Z`); // 12:00 em Fortaleza
+    expect(getStopTimetables(feed, a, 0, undefined, now).nextDepartures).toEqual(["14:00"]);
+  });
+
+  it("tempo de viagem: só as viagens do dia; dia sem viagem é 404", () => {
+    expect(getTravelTime(feed, routeId, a, b, 0, WED).minutes).toBe(10);
+    expect(getTravelTime(feed, routeId, a, b, 0, SAT).minutes).toBe(20);
+    expect(() => getTravelTime(feed, routeId, a, b, 0, SUN)).toThrow(/direct trip/);
+  });
+
+  it("data inválida é 400", () => {
+    expect(() => getTravelTime(feed, routeId, a, b, 0, "2026-02-30")).toThrow(/YYYY-MM-DD/);
+  });
+});
+
 const fails = (fn: () => unknown, status: number) => {
   try {
     fn();
@@ -179,22 +238,22 @@ describe("getRouteTrips", () => {
 });
 
 describe("getTravelTime", () => {
-  it("mín, mediana e máx em minutos (ignora serviço, como o backend)", () => {
-    // A→C no sentido 0: 600, 720, 840 s e 600 s (a do serviço de 2025) → mín 10, mediana 11, máx 14
-    expect(getTravelTime(feed, "9", "A", "C", 0)).toEqual({
+  it("mín, mediana e máx em minutos, só das viagens do dia", () => {
+    // A→C no sentido 0: 600, 720 e 840 s (a do serviço de 2025 fica de fora) → mín 10, mediana 12, máx 14
+    expect(getTravelTime(feed, "9", "A", "C", 0, "2026-12-09")).toEqual({
       routeId: "9",
       from: "A",
       to: "C",
-      trips: 4,
+      trips: 3,
       minMinutes: 10,
-      minutes: 11, // mediana 660 s
+      minutes: 12, // mediana 720 s
       maxMinutes: 14,
     });
   });
   it("mediana com valores repetidos e máximo por trecho", () => {
-    // A→B no sentido 0: [300, 360, 420, 300, 300] s (a viagem curta e a de 2025 contam) → mediana 5 min
-    expect(getTravelTime(feed, "9", "A", "B", 0).minutes).toBe(5);
-    expect(getTravelTime(feed, "9", "B", "C", 0).maxMinutes).toBe(7);
+    // A→B no sentido 0: [300, 360, 420, 300] s (a viagem curta conta) → mediana 330 s = 6 min
+    expect(getTravelTime(feed, "9", "A", "B", 0, "2026-12-09").minutes).toBe(6);
+    expect(getTravelTime(feed, "9", "B", "C", 0, "2026-12-09").maxMinutes).toBe(7);
   });
   it("arredonda segundos para minutos", () => {
     const rounding = createStaticFeed([
@@ -206,12 +265,12 @@ describe("getTravelTime", () => {
     expect(getTravelTime(rounding, "9", "A", "B", 0).minutes).toBe(8);
   });
   it("sem sentido considera os dois; não conta viagem na ordem inversa", () => {
-    expect(getTravelTime(feed, "9", "C", "A").trips).toBe(2);
-    fails(() => getTravelTime(feed, "9", "C", "A", 0), 404);
+    expect(getTravelTime(feed, "9", "C", "A", null, "2026-12-09").trips).toBe(2);
+    fails(() => getTravelTime(feed, "9", "C", "A", 0, "2026-12-09"), 404);
   });
   it("usa chegada no destino menos saída da origem (24h+ ok)", () => {
     // 1late: C 23:50 → A 24:15 = 25 min; 1a: 07:00 → 07:10 = 10 min
-    const r = getTravelTime(feed, "9", "C", "A", 1);
+    const r = getTravelTime(feed, "9", "C", "A", 1, "2026-12-09");
     expect([r.minMinutes, r.maxMinutes]).toEqual([10, 25]);
   });
   it("valida parâmetros como a API", () => {
@@ -224,16 +283,16 @@ describe("getTravelTime", () => {
 
 describe("getStopTimetables", () => {
   it("sem sentido: grade por rota e sentido, horários ordenados em HH:MM", () => {
-    const r = getStopTimetables(feed, "B");
+    const r = getStopTimetables(feed, "B", undefined, undefined, WED_NOON);
     expect(r.stop.stopId).toBe("B");
     expect(r.timetables).toEqual([
       { routeId: "8", directionId: 0, sentido: "Dê", horarios: ["12:30"] },
-      { routeId: "9", directionId: 0, sentido: "Fim", horarios: ["05:05", "06:05", "08:06", "09:05", "12:07"] },
+      { routeId: "9", directionId: 0, sentido: "Fim", horarios: ["05:05", "06:05", "08:06", "12:07"] },
       { routeId: "9", directionId: 1, sentido: "Começo", horarios: ["07:05", "24:05"] },
     ]);
   });
   it("routeId filtra paradas compartilhadas", () => {
-    const r = getStopTimetables(feed, "B", undefined, "8");
+    const r = getStopTimetables(feed, "B", undefined, "8", WED_NOON);
     expect(r.timetables).toHaveLength(1);
     expect(r.timetables![0].routeId).toBe("8");
   });
@@ -249,10 +308,10 @@ describe("getStopTimetables", () => {
   });
   it("respeita o limite (1..20, padrão 5) e o filtro de rota", () => {
     const early = new Date("2026-12-09T03:00:00Z"); // 00:00
-    expect(getStopTimetables(feed, "B", 0, "9", early).nextDepartures).toHaveLength(5);
+    expect(getStopTimetables(feed, "B", 0, "9", early).nextDepartures).toHaveLength(4);
     expect(getStopTimetables(feed, "B", 0, "9", early, 2).nextDepartures).toEqual(["05:05", "06:05"]);
-    expect(getStopTimetables(feed, "B", 0, "9", early, 0).nextDepartures).toHaveLength(5);
-    expect(getStopTimetables(feed, "B", 0, "9", early, 999).nextDepartures).toHaveLength(5);
+    expect(getStopTimetables(feed, "B", 0, "9", early, 0).nextDepartures).toHaveLength(4);
+    expect(getStopTimetables(feed, "B", 0, "9", early, 999).nextDepartures).toHaveLength(4);
     expect(getStopTimetables(feed, "B", 0, "8", early).nextDepartures).toEqual(["12:30"]);
   });
   it("sem mais partidas hoje devolve lista vazia; parada inexistente → 404", () => {

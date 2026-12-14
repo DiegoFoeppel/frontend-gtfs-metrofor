@@ -37,10 +37,11 @@ export const useTravelTime = (
   from: string | null,
   to: string | null,
   direction: number,
+  date: string,
 ) =>
   useQuery({
-    queryKey: ["travel-time", routeId, from, to, direction],
-    queryFn: () => getTravelTime(routeId, from!, to!, direction),
+    queryKey: ["travel-time", routeId, from, to, direction, date],
+    queryFn: () => getTravelTime(routeId, from!, to!, direction, date),
     enabled: !!from && !!to,
     staleTime: Infinity, // feed estático: o tempo previsto não muda durante a sessão
     retry: false,

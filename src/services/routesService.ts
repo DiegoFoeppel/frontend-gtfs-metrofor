@@ -57,10 +57,11 @@ export async function getTravelTime(
   from: string,
   to: string,
   directionId: number,
+  date?: string,
 ): Promise<TravelTime> {
-  if (isStaticSource()) return withStaticFeed((f) => q.getTravelTime(f, routeId, from, to, directionId));
+  if (isStaticSource()) return withStaticFeed((f) => q.getTravelTime(f, routeId, from, to, directionId, date));
   const res = await api.get(`/api/routes/${routeId}/travel-time`, {
-    params: { from, to, directionId },
+    params: { from, to, directionId, date },
   });
   return res.data;
 }

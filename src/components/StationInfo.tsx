@@ -19,12 +19,12 @@ import { FullScreenLoader } from "./Loading";
 type Props = { stop: Stop; clearStop: () => void };
 
 export const StopContent = ({ stop, clearStop }: Props) => {
-  const query = useStopsTimetables(stop.stopId);
+  const service = useServiceDate();
+  const query = useStopsTimetables(stop.stopId, undefined, undefined, service.date);
   const { isLoading, isError, error, refetch } = query;
   const data = query.data as StopTimetables | undefined;
   const showLoader = useDelayedLoading(isLoading, 200);
   const now = useNowMinutes();
-  const service = useServiceDate();
   const timetables = data?.timetables ?? [];
 
   const header = (

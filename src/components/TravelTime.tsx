@@ -22,10 +22,12 @@ type Props = {
   direction: number;
   /** Paradas do sentido atual, na ordem da viagem. */
   stops: Stop[];
+  /** Dia consultado, "YYYY-MM-DD". */
+  date: string;
 };
 
 /** "Quanto tempo de X até Y" na mesma linha, sem baldeação. */
-export function TravelTime({ routeId, direction, stops }: Props) {
+export function TravelTime({ routeId, direction, stops, date }: Props) {
   const [from, setFrom] = useState<string | null>(null);
   const [to, setTo] = useState<string | null>(null);
 
@@ -38,6 +40,7 @@ export function TravelTime({ routeId, direction, stops }: Props) {
     from,
     to,
     direction,
+    date,
   );
 
   const items = (list: Stop[]) =>
@@ -104,7 +107,7 @@ export function TravelTime({ routeId, direction, stops }: Props) {
                 <span className='text-muted-foreground'>Calculando...</span>
               ) : isError || !data ? (
                 <span className='text-muted-foreground'>
-                  Sem viagem direta entre essas estações.
+                  Sem viagem direta entre essas estações neste dia.
                 </span>
               ) : (
                 <>

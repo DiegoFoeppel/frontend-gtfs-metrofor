@@ -229,6 +229,24 @@ describe("paridade com a API", () => {
     flush();
   }, 120_000);
 
+  it("com data: grade e tempo de viagem, dentro e fora do calendário", async () => {
+    for (const date of ["2026-12-12", "2030-01-07"]) {
+      for (const stop of getStops(feed)) {
+        const a = await api<StopBody>(`/api/stops/${stop.stopId}/timetables`, { date });
+        const s = getStopTimetables(feed, stop.stopId, undefined, undefined, new Date(), 5, date);
+        check(`parada ${stop.stopId} em ${date}: grade`, a.body.timetables, s.timetables);
+      }
+      for (const routeId of routeIds) {
+        const [from, to] = getStopsByRouteId(feed, routeId, 0).stops.map((s) => s.stopId);
+        const a = await api(`/api/routes/${routeId}/travel-time`, { from, to, date });
+        const s = local(() => getTravelTime(feed, routeId, from, to, null, date));
+        check(`rota ${routeId} em ${date}: status`, a.status, s.status);
+        if (a.status === 200 && s.status === 200) check(`rota ${routeId} em ${date}: corpo`, a.body, s.body);
+      }
+    }
+    flush();
+  }, 120_000);
+
   it("erros: rota, parada e trechos inexistentes dão o mesmo status", async () => {
     const pairs: [string, number, () => unknown][] = [
       ["/api/routes/9999/stops", 404, () => getStopsByRouteId(feed, "9999", 0)],

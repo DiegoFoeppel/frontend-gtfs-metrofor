@@ -28,12 +28,13 @@ const LineInfo = ({ line, clearLine }: LineInfoProps) => {
 
   const service = useServiceDate();
 
-  // Outro dia: primeiras partidas da grade completa da parada (mesma consulta da tela
-  // da estação, sem directionId); a API não recebe data.
+  // Outro dia: primeiras partidas da grade daquele dia (mesma consulta da tela
+  // da estação, sem directionId).
   const gridQuery = useStopsTimetables(
     service.isToday ? null : activeStopId,
     undefined,
     line.properties.routeId,
+    service.date,
   );
 
   const now = useNowMinutes();
@@ -148,6 +149,8 @@ const LineInfo = ({ line, clearLine }: LineInfoProps) => {
         direction={direction}
 
         stops={stops}
+
+        date={service.date}
 
       />
 

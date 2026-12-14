@@ -13,10 +13,11 @@ export const useStopsTimetables = (
   stopId: string | null,
   directionId?: number,
   routeId?: string,
+  date?: string,
 ) => {
   return useQuery({
-    queryKey: ["stops-timetable", stopId, directionId, routeId],
-    queryFn: () => getStopTimetables(stopId!, directionId, routeId),
+    queryKey: ["stops-timetable", stopId, directionId, routeId, date],
+    queryFn: () => getStopTimetables(stopId!, directionId, routeId, date),
     enabled: !!stopId,
     // Sem keepPreviousData: ele exibia os horários da parada anterior (como se
     // fossem da nova) até a primeira busca terminar.

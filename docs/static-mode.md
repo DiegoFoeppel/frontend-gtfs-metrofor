@@ -134,14 +134,15 @@ parâmetro (padrão `new Date()`), usando os helpers de Fortaleza de `lib/time.t
 | `GET /api/stops` → `stops` | `getStops(feed)` |
 | `GET /api/routes/:id/stops?directionId` | `getStopsByRouteId(feed, routeId, directionId)` → `{directions, stops, route}` |
 | `GET /api/routes/:id/trips?directionId` | `getRouteTrips(feed, routeId, directionId, now)` (só viagens que rodam hoje) |
-| `GET /api/routes/:id/travel-time` | `getTravelTime(feed, routeId, from, to, directionId)` |
-| `GET /api/stops/:id/timetables` | `getStopTimetables(feed, stopId, directionId?, routeId?, now, next)` |
+| `GET /api/routes/:id/travel-time` | `getTravelTime(feed, routeId, from, to, directionId, date?)` |
+| `GET /api/stops/:id/timetables` | `getStopTimetables(feed, stopId, directionId?, routeId?, now, next, date?)` |
 
 `createStaticFeed(cities)` junta os JSON das cidades num índice. Erros (404 rota/parada/
 trecho sem viagem direta; 400 `from`/`to` ausentes ou iguais) viram `StaticQueryError` com
 `status`, o equivalente ao erro do axios. Não portados (código morto no frontend):
-`getStopById`, `getRouteById`, `check`. Comportamentos herdados de propósito: grade e
-próximas partidas ignoram dias de serviço; só `getRouteTrips` filtra pelo `calendar`.
+`getStopById`, `getRouteById`, `check`. Grade, próximas
+partidas, viagens e tempo de viagem só consideram os serviços do dia (`calendar`); `date`
+("YYYY-MM-DD", padrão hoje) escolhe outro dia. `calendar_dates` (feriados) não entra.
 
 ### Paridade com a API (Fase 4)
 

@@ -182,7 +182,7 @@ export function getRouteTrips(
     .filter(
       (t) =>
         (directionId === null || t.directionId === directionId) &&
-        serviceRunsOn(feed.servicesById.get(t.serviceId), today),
+        tripRunsOn(feed, t, today),
     )
     .sort(
       (a, b) =>
@@ -201,6 +201,17 @@ export function getRouteTrips(
     }));
 }
 
+/** Mesma validação da API (400). */
+function assertIsoDate(value: string) {
+  const d = new Date(`${value}T12:00:00Z`);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || Number.isNaN(d.getTime()) || !d.toISOString().startsWith(value)) {
+    throw new StaticQueryError(400, "date must be YYYY-MM-DD");
+  }
+}
+
+const tripRunsOn = (feed: StaticFeed, trip: StaticTrip, iso: string) =>
+  serviceRunsOn(feed.servicesById.get(trip.serviceId), iso);
+
 const median = (sorted: number[]): number => {
   const mid = (sorted.length - 1) / 2; // percentile_cont(0.5): interpola entre os dois centrais
   const lo = Math.floor(mid);
@@ -211,7 +222,7 @@ const median = (sorted: number[]): number => {
 /**
  * `GET /api/routes/:routeId/travel-time?from=&to=&directionId=` — tempo direto
  * (sem baldeação) entre duas paradas, de chegada em `to` menos saída de `from`,
- * na mesma viagem. Ignora dias de serviço, como o backend.
+ * na mesma viagem. Só viagens que rodam em `date` (padrão: hoje).
  */
 export function getTravelTime(
   feed: StaticFeed,
@@ -219,13 +230,16 @@ export function getTravelTime(
   from: string,
   to: string,
   directionId: number | null = null,
+  date: string = todayISO(),
 ): TravelTime & { routeId: string; from: string; to: string } {
+  assertIsoDate(date);
   if (!from || !to) throw new StaticQueryError(400, "from and to are required");
   if (from === to) throw new StaticQueryError(400, "from and to must be different");
 
   const seconds: number[] = [];
   for (const t of feed.tripsByRoute.get(routeId) ?? []) {
     if (directionId !== null && t.directionId !== directionId) continue;
+    if (!tripRunsOn(feed, t, date)) continue;
     for (let i = 0; i < t.stopTimes.length; i++) {
       if (t.stopTimes[i][0] !== from) continue;
       for (let j = i + 1; j < t.stopTimes.length; j++) {
@@ -262,7 +276,8 @@ type StopTimetablesResponse = { stop: Stop } & (
  * `GET /api/stops/:stopId/timetables`
  * - sem `directionId`: grade completa por rota/sentido (`timetables`);
  * - com `directionId`: próximas partidas a partir de agora, em Fortaleza
- *   (`nextDepartures`, `next` de 1 a 20, padrão 5). Ignora dias de serviço.
+ *   (`nextDepartures`, `next` de 1 a 20, padrão 5).
+ * Nos dois casos só entram as viagens que rodam em `date` (padrão: hoje).
  * `routeId` filtra paradas compartilhadas (ex.: Sobral, rotas 4 e 5).
  */
 export function getStopTimetables(
@@ -272,7 +287,9 @@ export function getStopTimetables(
   routeId?: string,
   now: Date = new Date(),
   next = 5,
+  date: string = todayISO(now),
 ): StopTimetablesResponse {
+  assertIsoDate(date);
   const stop = feed.stopsById.get(stopId);
   if (!stop) throw notFound("stop");
 
@@ -280,6 +297,7 @@ export function getStopTimetables(
   const passes: { trip: StaticTrip; departure: string }[] = [];
   for (const trip of feed.trips) {
     if (routeId && trip.routeId !== routeId) continue;
+    if (!tripRunsOn(feed, trip, date)) continue;
     for (const [id, , departure] of trip.stopTimes) {
       if (id === stopId) passes.push({ trip, departure });
     }
