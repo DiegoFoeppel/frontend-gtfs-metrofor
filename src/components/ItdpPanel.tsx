@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Info } from "lucide-react";
 import { Button } from "./ui/button";
+import { Checkbox } from "./ui/checkbox";
 import {
   Command,
   CommandEmpty,
@@ -11,14 +11,18 @@ import {
 } from "./ui/command";
 import AboutDialog from "./AboutDialog";
 import { CitySelect, type AnyCity } from "./CitySelect";
+import { LineListItem } from "./LineListItem";
+import { LineDot, StopCount, Tag } from "./LineSummary";
 import { FullScreenLoader } from "./Loading";
+import { LocateButton } from "./LocateButton";
+import { NoTimetablesHint } from "./NoTimetablesHint";
 import { PanelHeader } from "./PanelHeader";
 import type { ItdpCityId } from "@/config/itdpCities";
+import { groupByPlace, samePlace } from "@/lib/stations";
 import type { ItdpView } from "@/hooks/useItdpView";
 import {
   MODES,
   STATUS_LABELS,
-  stationGroups,
   stationsOfLine,
   type ItdpStation,
   type ItdpStatus,
@@ -30,14 +34,10 @@ const normalize = (s: string) =>
     .replace(/\p{Diacritic}/gu, "")
     .toLowerCase();
 
-const Dot = ({ color }: { color: string }) => (
-  <span aria-hidden className='size-3 shrink-0 rounded-full' style={{ backgroundColor: color }} />
-);
+const TAG = "shrink-0 text-sm text-muted-foreground";
 
-const Badge = ({ status }: { status: ItdpStatus }) => (
-  <span className='shrink-0 rounded-md border px-1.5 text-xs text-muted-foreground'>
-    {STATUS_LABELS[status]}
-  </span>
+const StatusTag = ({ status }: { status: ItdpStatus }) => (
+  <Tag className={TAG}>{STATUS_LABELS[status]}</Tag>
 );
 
 function yearText({ status, year }: ItdpStation) {
@@ -47,13 +47,6 @@ function yearText({ status, year }: ItdpStation) {
   return null;
 }
 
-const NoTimetables = () => (
-  <p className='flex shrink-0 gap-2 rounded-lg border bg-muted/50 p-3 text-sm'>
-    <Info className='mt-0.5 size-4 shrink-0 text-muted-foreground' aria-hidden />
-    <span>Ainda não temos os horários desta cidade: só as linhas e estações.</span>
-  </p>
-);
-
 type Props = { cityId: ItdpCityId; view: ItdpView; onCityChange: (city: AnyCity) => void };
 
 /** Painel das cidades sem GTFS: lista, linha escolhida ou estação escolhida. */
@@ -62,17 +55,30 @@ export function ItdpPanel({ cityId, view, onCityChange }: Props) {
   const { city, station, line } = view;
 
   if (station) {
+    // baldeação: os dados trazem a estação uma vez por linha
+    const here = view.stations.filter((s) => s === station || samePlace(s, station));
+    const modes = [...new Set(here.map((s) => MODES[s.mode].label))];
+
     return (
       <>
         <PanelHeader
           title={station.name}
-          subtitle={station.line === "NA" ? MODES[station.mode].label : station.line}
-          color={MODES[station.mode].color}
+          subtitle={
+            <span className='flex flex-wrap items-center gap-x-3'>
+              {here.map((s, i) => (
+                <span key={i}>
+                  <LineDot color={MODES[s.mode].color} />
+                  {s.line === "NA" ? MODES[s.mode].label : s.line}
+                </span>
+              ))}
+              <NoTimetablesHint />
+            </span>
+          }
           onBack={view.clear}
         />
         <dl className='space-y-2 text-sm'>
           {[
-            ["Transporte", MODES[station.mode].label],
+            ["Transporte", modes.join(", ")],
             ["Situação", STATUS_LABELS[station.status]],
             ["Tipo", station.terminal ? "Terminal" : "Estação"],
           ].map(([term, value]) => (
@@ -83,64 +89,92 @@ export function ItdpPanel({ cityId, view, onCityChange }: Props) {
           ))}
         </dl>
         {yearText(station) && <p className='text-sm text-muted-foreground'>{yearText(station)}</p>}
-        <NoTimetables />
       </>
     );
   }
 
   if (line) {
     const ofLine = stationsOfLine(line, view.stations);
+    const color = MODES[line.mode].color;
     return (
-      <>
+      <div className='flex min-h-0 flex-1 flex-col gap-3'>
         <PanelHeader
           title={line.name}
-          subtitle={`${MODES[line.mode].label} · ${line.statuses.map((s) => STATUS_LABELS[s]).join(", ")}`}
-          color={MODES[line.mode].color}
+          subtitle={
+            <span className='flex flex-wrap items-center gap-2'>
+              <Tag>{MODES[line.mode].label}</Tag>
+              {line.statuses
+                .filter((s) => s !== "operating")
+                .map((s) => (
+                  <Tag key={s}>{STATUS_LABELS[s]}</Tag>
+                ))}
+              <StopCount count={ofLine.length} />
+              <NoTimetablesHint />
+            </span>
+          }
+          color={color}
           onBack={view.clear}
+          backLabel='Voltar para a lista'
         />
-        <NoTimetables />
-        {ofLine.length > 0 && (
-          <div className='flex min-h-0 flex-1 flex-col gap-1'>
-            <h3 className='text-sm font-medium text-muted-foreground'>
-              Estações (em ordem alfabética)
-            </h3>
-            <ul className='min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-contain scrollbar-none'>
-              {ofLine.map((s, i) => (
-                <li key={i}>
-                  <button
-                    type='button'
-                    className='flex w-full cursor-pointer items-center gap-3 rounded-md px-2 py-2 text-left text-sm hover:bg-muted md:py-1.5'
-                    onClick={() => view.selectStation(s)}
-                  >
-                    <span className='min-w-0 flex-1'>{s.name}</span>
-                    {s.status !== "operating" && <Badge status={s.status} />}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-      </>
+        <p className='text-sm text-muted-foreground'>Estações em ordem alfabética</p>
+        {/* linhas como as do itinerário, sem o traço que as liga: a ordem do trajeto é desconhecida */}
+        <ul className='min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-contain scrollbar-none'>
+          {ofLine.map((s, i) => (
+            <li key={i} className='relative'>
+              <span
+                aria-hidden
+                className='absolute top-5 left-1 size-3.5 -translate-y-1/2 rounded-full border-2 bg-background'
+                style={{ borderColor: color }}
+              />
+              <button
+                type='button'
+                className='flex w-full cursor-pointer items-center justify-between gap-2 rounded-md py-2.5 pr-2 pl-8 text-left text-base hover:bg-muted'
+                onClick={() => view.selectStation(s)}
+              >
+                <span className={s.terminal ? "font-semibold" : undefined}>{s.name}</span>
+                {s.status !== "operating" && <StatusTag status={s.status} />}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
     );
   }
 
   const q = normalize(query.trim());
   const matches = (name: string) => normalize(name).includes(q);
   const lines = view.lines.filter((l) => matches(l.name));
-  const groups = stationGroups(view.stations)
-    .map((g) => ({ ...g, stations: matches(g.name) ? g.stations : g.stations.filter((s) => matches(s.name)) }))
-    .filter((g) => g.stations.length);
+  // como nas cidades com horários: estações só aparecem na busca
+  const stations = q
+    ? groupByPlace(view.stations.filter((s) => matches(s.name)), (s) => s)
+        .map((group) => group[0])
+        .slice(0, 20)
+    : [];
   const hasMore =
     !!city && [...city.lines, ...city.stations].some((i) => i.status !== "operating");
 
+  const nearby = view.stations.map((s, i) => ({
+    stopId: String(i),
+    stopCode: "",
+    stopName: s.name,
+    stopLon: s.position[0],
+    stopLat: s.position[1],
+  }));
+
   return (
     <>
-      <CitySelect value={cityId} onChange={onCityChange} />
-      <NoTimetables />
+      <CitySelect value={cityId} onChange={onCityChange} hint={<NoTimetablesHint />} />
+      <LocateButton
+        stops={nearby}
+        onFound={(stop) => view.selectStation(view.stations[Number(stop.stopId)])}
+      />
 
       {view.isError ? (
-        <div role='alert' className='flex-1 space-y-2 text-sm'>
-          <p className='text-destructive'>Não foi possível carregar as linhas.</p>
+        <div
+          role='alert'
+          className='space-y-2 rounded-lg border border-destructive/40 bg-destructive/10 p-4 text-sm'
+        >
+          <p className='font-medium text-destructive'>Não foi possível carregar as linhas.</p>
           <Button size='sm' variant='outline' onClick={view.retry}>
             Tentar novamente
           </Button>
@@ -153,56 +187,54 @@ export function ItdpPanel({ cityId, view, onCityChange }: Props) {
         <>
           {hasMore && (
             <label className='flex cursor-pointer items-center gap-2 text-sm'>
-              <input
-                type='checkbox'
-                className='size-4 accent-primary'
-                checked={view.showAll}
-                onChange={(e) => view.setShowAll(e.target.checked)}
-              />
+              <Checkbox checked={view.showAll} onCheckedChange={view.setShowAll} />
               Mostrar obras, projetos e desativadas
             </label>
           )}
-          <Command shouldFilter={false} className='min-h-0 flex-1 bg-transparent p-0 [&_[data-slot=command-input-wrapper]]:p-0'>
+          <Command shouldFilter={false} className='min-h-0 flex-1 bg-transparent p-0 [&_[data-slot=command-input-wrapper]]:p-0 [&:not(:focus-within)_[cmdk-item]:not(:hover)]:bg-transparent'>
             <CommandInput placeholder='Buscar linha ou estação...' value={query} onValueChange={setQuery} />
             <CommandList className='max-h-none flex-1 touch-pan-y overscroll-contain'>
               <CommandEmpty>Nada encontrado.</CommandEmpty>
               {lines.length > 0 && (
                 <CommandGroup heading='Linhas'>
                   {lines.map((l) => (
-                    <CommandItem
+                    <LineListItem
                       key={l.key}
                       value={`line-${l.key}`}
-                      className='cursor-pointer gap-3 py-2.5 pr-1 [&>svg]:hidden'
+                      color={MODES[l.mode].color}
+                      name={l.name}
                       onSelect={() => view.selectLine(l.key)}
-                    >
-                      <Dot color={MODES[l.mode].color} />
-                      <span className='min-w-0 flex-1'>{l.name}</span>
-                      {!l.statuses.includes("operating") && <Badge status={l.statuses[0]} />}
-                      <span className='shrink-0 text-sm text-muted-foreground'>
-                        {MODES[l.mode].label}
-                      </span>
-                    </CommandItem>
+                      tags={
+                        <>
+                          {!l.statuses.includes("operating") && <StatusTag status={l.statuses[0]} />}
+                          <Tag className={TAG}>{MODES[l.mode].label}</Tag>
+                        </>
+                      }
+                      details={<StopCount count={stationsOfLine(l, view.stations).length} />}
+                    />
                   ))}
                 </CommandGroup>
               )}
-              {groups.map((g) => (
-                <CommandGroup key={g.key} heading={`Estações · ${g.name} (${MODES[g.mode].label})`}>
-                  {g.stations.map((s, i) => (
+              {stations.length > 0 && (
+                <CommandGroup heading='Estações'>
+                  {stations.map((s, i) => (
                     <CommandItem
                       key={i}
-                      value={`station-${g.key}-${i}`}
-                      className='cursor-pointer gap-3 py-2.5 pr-1 md:py-1.5 [&>svg]:hidden'
+                      value={`stop-${i}`}
+                      className='cursor-pointer py-2.5 pr-1 md:py-1.5 [&>svg]:hidden'
                       onSelect={() => {
                         view.selectStation(s);
                         setQuery("");
                       }}
                     >
-                      <span className='min-w-0 flex-1'>{s.name}</span>
-                      {s.status !== "operating" && <Badge status={s.status} />}
+                      <span className='flex-1'>{s.name}</span>
+                      <span className='text-sm text-muted-foreground'>
+                        {s.line === "NA" ? "" : s.line}
+                      </span>
                     </CommandItem>
                   ))}
                 </CommandGroup>
-              ))}
+              )}
             </CommandList>
           </Command>
         </>

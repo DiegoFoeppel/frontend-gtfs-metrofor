@@ -104,6 +104,22 @@ export function stationsOfLine(line: ItdpLine, stations: ItdpStation[]): ItdpSta
   return stationGroups(stations).find((g) => g.key === `${line.mode}|${name}`)?.stations ?? [];
 }
 
+/** Todos os trechos visíveis, de todas as cidades, com a linha de cada um. */
+export function itdpSegments(cities: ItdpCity[], showAll: boolean) {
+  return cities.flatMap((city) =>
+    itdpLines(city.lines.filter((l) => isVisible(l, showAll))).flatMap((line) =>
+      line.segments.map((segment) => ({
+        cityId: city.id,
+        line,
+        segment,
+      })),
+    ),
+  );
+}
+
+/** Camadas do mapa com as linhas destas cidades; cada feição traz `name` e `color`. */
+export const ITDP_LINE_LAYERS = ["itdp-lines-solid", "itdp-lines-dashed"];
+
 export type StationGroup = { key: string; name: string; mode: ItdpMode; stations: ItdpStation[] };
 
 /**

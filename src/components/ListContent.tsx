@@ -1,7 +1,6 @@
 import { useMemo, useState } from "react";
-import { LocateFixed } from "lucide-react";
-import { Button } from "./ui/button";
-import { useNearestStop } from "@/hooks/useNearestStop";
+import { LineListItem } from "./LineListItem";
+import { LocateButton } from "./LocateButton";
 import { CitySelect, type AnyCity } from "./CitySelect";
 import { getCity } from "@/config/cities";
 import {
@@ -40,7 +39,6 @@ const ListContent = ({
   onCityChange,
 }: Props) => {
   const [query, setQuery] = useState("");
-  const { locate, isLocating, error: locationError } = useNearestStop(stops);
   const q = normalize(query.trim());
 
   const { cityId } = getCity(city);
@@ -74,26 +72,9 @@ const ListContent = ({
     <>
       <CitySelect value={city} onChange={onCityChange} />
 
-      <div className='space-y-1'>
-        <Button
-          variant='outline'
-          className='w-full'
-          disabled={isLocating}
-          onClick={() => {
-            locate(({ stop }) => onSelectStop(stop));
-          }}
-        >
-          <LocateFixed />
-          {isLocating ? 'Localizando...' : 'Estação perto de mim'}
-        </Button>
-        {locationError && (
-          <p role='alert' className='text-sm text-destructive'>
-            {locationError}
-          </p>
-        )}
-      </div>
+      <LocateButton stops={stops} onFound={onSelectStop} />
 
-      <Command shouldFilter={false} className='min-h-0 flex-1 bg-transparent p-0 [&_[data-slot=command-input-wrapper]]:p-0'>
+      <Command shouldFilter={false} className='min-h-0 flex-1 bg-transparent p-0 [&_[data-slot=command-input-wrapper]]:p-0 [&:not(:focus-within)_[cmdk-item]:not(:hover)]:bg-transparent'>
         <CommandInput
           placeholder='Buscar linha ou estação...'
           value={query}
@@ -105,34 +86,20 @@ const ListContent = ({
           {filteredRoutes.length > 0 && (
             <CommandGroup heading='Linhas'>
               {filteredRoutes.map((r) => (
-                <CommandItem
+                <LineListItem
                   key={r.properties.routeId}
-                  className='cursor-pointer gap-3 py-3 pr-1 md:py-2 [&>svg]:hidden' /* [&>svg]:hidden tira o "check" invisível do CommandItem, que reservava 24 px à direita */
                   value={`line-${r.properties.routeId}`}
+                  color={r.properties.color}
+                  name={r.properties.name}
                   onSelect={() => onSelectRoute(r)}
-                >
-                  {/* CommandItem é um flex em linha (items-center): a bolinha fica numa coluna
-                      própria, centralizada na altura de todo o conteúdo */}
-                  <span
-                    className='size-3 shrink-0 rounded-full'
-                    style={{ background: r.properties.color }}
-                  />
-                  <div className='flex min-w-0 flex-1 flex-col gap-1'>
-                    <div className='flex items-center gap-2'>
-                      <span className='min-w-0 flex-1 text-base leading-tight font-medium'>
-                        {r.properties.name}
-                      </span>
-                      <LineTypeBadge
-                        line={r}
-                        className='shrink-0 text-sm text-muted-foreground'
-                      />
-                    </div>
-                    <div className='flex flex-col gap-0.5 text-sm text-muted-foreground'>
+                  tags={<LineTypeBadge line={r} className='shrink-0 text-sm text-muted-foreground' />}
+                  details={
+                    <>
                       <LineDirections line={r} />
                       <LineStopCount line={r} />
-                    </div>
-                  </div>
-                </CommandItem>
+                    </>
+                  }
+                />
               ))}
             </CommandGroup>
           )}
@@ -149,10 +116,7 @@ const ListContent = ({
                     setQuery("");
                   }}
                 >
-                  <span className='flex-1'>{s.stopName}</span>
-                  <span className='text-sm text-muted-foreground'>
-                    {s.stopCode}
-                  </span>
+                  <span>{s.stopName}</span>
                 </CommandItem>
               ))}
             </CommandGroup>

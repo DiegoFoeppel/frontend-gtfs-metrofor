@@ -12,22 +12,31 @@ import { ITDP_CITIES, type ItdpCityId } from "@/config/itdpCities";
 
 export type AnyCity = City | ItdpCityId;
 
-type Props = { value: AnyCity; onChange: (city: AnyCity) => void };
+type Props = {
+  value: AnyCity;
+  onChange: (city: AnyCity) => void;
+  /** Ícone de informação ao lado do rótulo. */
+  hint?: React.ReactNode;
+};
 
-/** Seletor de cidade, separando as que têm horários das que só têm linhas e estações. */
-export function CitySelect({ value, onChange }: Props) {
-  const groups = [
+/** Seletor de cidade: as que têm horários primeiro, depois as demais. */
+export function CitySelect({ value, onChange, hint }: Props) {
+  const groups: { label: string; cities: readonly { value: string; label: string }[] }[] = [
     { label: "Com horários", cities: availableCities() },
-    { label: "Só linhas e estações", cities: ITDP_CITIES },
+    { label: "Só o mapa", cities: ITDP_CITIES },
   ];
+  const cities = groups.flatMap((g) => g.cities);
 
   return (
     <div className='space-y-1.5'>
-      <span id='city-label' className='block text-sm font-medium text-muted-foreground'>
-        Escolher cidade
-      </span>
+      <div className='flex items-center gap-1'>
+        <span id='city-label' className='text-sm font-medium text-muted-foreground'>
+          Escolher cidade
+        </span>
+        {hint}
+      </div>
       <Select
-        items={groups.flatMap((g) => [...g.cities])}
+        items={cities}
         value={value}
         onValueChange={(v) => v && onChange(v as AnyCity)}
       >

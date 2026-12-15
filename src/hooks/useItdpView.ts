@@ -1,14 +1,15 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { ItdpCityId } from "@/config/itdpCities";
-import { isVisible, itdpLines, loadItdp, type ItdpStation } from "@/static/itdp";
+import { isVisible, itdpLines, loadItdp, type ItdpCity, type ItdpStation } from "@/static/itdp";
 
-/** Estado da tela de uma cidade sem GTFS; o arquivo só é baixado quando uma é escolhida. */
+const NO_CITIES: ItdpCity[] = [];
+
+/** Cidades sem GTFS: os dados (todas aparecem no mapa) e a seleção na cidade escolhida. */
 export function useItdpView(cityId: ItdpCityId | null) {
   const query = useQuery({
     queryKey: ["itdp"],
     queryFn: () => loadItdp(),
-    enabled: !!cityId,
     staleTime: Infinity,
   });
   const [showAll, setShowAll] = useState(false);
@@ -45,6 +46,7 @@ export function useItdpView(cityId: ItdpCityId | null) {
   };
 
   return {
+    cities: query.data?.cities ?? NO_CITIES,
     city,
     isError: query.isError,
     retry: () => query.refetch(),
