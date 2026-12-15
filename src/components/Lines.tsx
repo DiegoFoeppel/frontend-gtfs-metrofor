@@ -5,6 +5,7 @@ import {
   MapRoute,
 } from "@/components/ui/map";
 import { TramPin } from "./TramPin";
+import { LineTooltip } from "./LineTooltip";
 import type { CompleteRoute, Stop } from "@/types";
 
 type Props = {
@@ -35,6 +36,7 @@ export function RouteExample({
         return (
           <MapRoute
             key={id}
+            id={id}
             onClick={() => onSelectLine(line)}
             coordinates={line.geometry.coordinates}
             color={line.properties.color}
@@ -45,6 +47,8 @@ export function RouteExample({
           />
         );
       })}
+
+      <LineTooltip routes={routes} />
 
       {stops
         .filter((s) => s.stopId !== activeStopId)
