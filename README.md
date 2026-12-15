@@ -1,7 +1,7 @@
-# Metrofor – horários e linhas
+# Trens BR – horários e linhas
 
-Mapa e horários do **Metrofor** (metrô e VLT do Ceará): Fortaleza, Sobral e Cariri. Projeto
-independente, sem vínculo com o Metrofor.
+Mapa e horários do transporte sobre trilhos: Fortaleza, Sobral e Cariri (Metrofor, Ceará) e
+Recife (CBTU). Projeto independente, sem vínculo com as operadoras.
 
 - Mapa com as linhas e estações de cada cidade
 - Busca por linha ou estação e botão "estação perto de mim"
@@ -50,6 +50,8 @@ entram no build, então mudar o valor exige um novo deploy. O `vercel.json` só 
   [Creative Commons Attribution (CC BY)](https://opendefinition.org/licenses/cc-by/).
   Os JSON em `public/data/` são derivados dele (com correções e dados de referência), então a
   atribuição continua valendo.
+- `public/data/itdp.json` (cidades sem GTFS, ainda sem tela no app): mapa de transporte de média
+  e alta capacidade do ITDP Brasil (MobiliDADOS 2025).
 - Mapa base: © OpenStreetMap contributors, via OpenFreeMap e OpenMapTiles.
 - Os JSON são gerados pelo repositório do backend (`npm run export:static-json`). Detalhes do
   formato e das decisões em [`docs/static-mode.md`](docs/static-mode.md).

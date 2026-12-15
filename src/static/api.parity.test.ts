@@ -29,7 +29,7 @@ import type { StaticCityData, StaticRoute, StaticStop } from "./types";
 const API = String(import.meta.env.VITE_PARITY_API_URL ?? import.meta.env.VITE_API_URL ?? "http://localhost:3000").replace(/\/$/, "");
 
 // Recife só existe no modo estático (não está no banco)
-const raw = import.meta.glob(["../../public/data/*.json", "!../../public/data/recife.json"], {
+const raw = import.meta.glob(["../../public/data/*.json", "!../../public/data/recife.json", "!**/itdp.json"], {
   eager: true,
   query: "?raw",
   import: "default",

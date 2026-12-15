@@ -12,7 +12,8 @@ import type { StaticCityData } from "./types";
 
 // Consultas sobre os JSON reais de public/data: invariantes que não dependem
 // de horários específicos (a paridade exata com a API é a Fase 4).
-const raw = import.meta.glob("../../public/data/*.json", {
+// itdp.json não é um feed (cidades sem GTFS, sem horários)
+const raw = import.meta.glob(["../../public/data/*.json", "!**/itdp.json"], {
   eager: true,
   query: "?raw",
   import: "default",
