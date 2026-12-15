@@ -9,6 +9,14 @@ vi.mock("@/hooks/stops", () => ({
   useStopsTimetables: (...args: unknown[]) => useStopsTimetables(...args),
 }));
 
+const useStopRoutes = vi.fn();
+vi.mock("@/hooks/routes", () => ({
+  useStopRoutes: (...args: unknown[]) => useStopRoutes(...args),
+}));
+
+const lineA = { routeId: "A", routeLongName: "Linha A", routeColor: "d62828" };
+const lineB = { routeId: "B", routeLongName: "Linha B", routeColor: "1d70b8" };
+
 const stop: Stop = {
   stopId: "14",
   stopCode: "PCI",
@@ -37,6 +45,7 @@ const SUNDAY_NOON = new Date("2026-03-08T15:00:00Z");
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(MONDAY_NOON);
+  useStopRoutes.mockReturnValue([]);
 });
 
 afterEach(() => {
@@ -64,6 +73,45 @@ describe("StopContent", () => {
 
     expect(screen.getByText("11:50")).toBeVisible();
     expect(screen.getByText("12:30")).toBeVisible();
+  });
+
+  it("com uma linha só, mostra o nome dela no topo, mesmo sem horários no dia", () => {
+    useStopRoutes.mockReturnValue([lineA]);
+    useStopsTimetables.mockReturnValue(ready({ timetables: [] }));
+    render(<StopContent stop={stop} clearStop={() => {}} />);
+
+    expect(screen.getByText("Linha A")).toBeInTheDocument();
+    expect(screen.queryByText("Horários da estação")).not.toBeInTheDocument();
+  });
+
+  it("com duas linhas no mesmo sentido, diz a linha de cada grade e que qualquer uma serve", () => {
+    useStopRoutes.mockReturnValue([lineA, lineB]);
+    useStopsTimetables.mockReturnValue(
+      ready({
+        timetables: [
+          { routeId: "A", directionId: 1, sentido: "Recife", horarios: ["12:10"] },
+          { routeId: "B", directionId: 1, sentido: "Recife", horarios: ["12:20"] },
+        ],
+      }),
+    );
+    render(<StopContent stop={stop} clearStop={() => {}} />);
+
+    expect(screen.getByText("Linha A")).toBeInTheDocument();
+    expect(screen.getByText("Linha B")).toBeInTheDocument();
+    expect(screen.getAllByText(/qualquer uma\s+serve/)).toHaveLength(1);
+  });
+
+  it("recolhe e mostra todas as grades de uma vez", async () => {
+    vi.useRealTimers();
+    useStopsTimetables.mockReturnValue(ready({ timetables }));
+    render(<StopContent stop={stop} clearStop={() => {}} />);
+    const grades = () => screen.getAllByRole("button", { name: "Grade do dia" });
+
+    await userEvent.click(screen.getByRole("button", { name: "Recolher todas as grades" }));
+    for (const g of grades()) expect(g).toHaveAttribute("aria-expanded", "false");
+
+    await userEvent.click(screen.getByRole("button", { name: "Mostrar todas as grades" }));
+    for (const g of grades()) expect(g).toHaveAttribute("aria-expanded", "true");
   });
 
   it("avisa que não há operação aos domingos", () => {
