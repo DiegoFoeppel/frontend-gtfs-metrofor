@@ -287,8 +287,13 @@ describe("getStopTimetables", () => {
     expect(r.stop.stopId).toBe("B");
     expect(r.timetables).toEqual([
       { routeId: "8", directionId: 0, sentido: "Dê", horarios: ["12:30"] },
-      { routeId: "9", directionId: 0, sentido: "Fim", horarios: ["05:05", "06:05", "08:06", "12:07"] },
+      { routeId: "9", directionId: 0, sentido: "Fim", horarios: ["06:05", "08:06", "12:07"] }, // 05:05 termina em B
       { routeId: "9", directionId: 1, sentido: "Começo", horarios: ["07:05", "24:05"] },
+    ]);
+  });
+  it("não lista a chegada no ponto final como partida", () => {
+    expect(getStopTimetables(feed, "C", undefined, undefined, WED_NOON).timetables).toEqual([
+      expect.objectContaining({ directionId: 1 }),
     ]);
   });
   it("routeId filtra paradas compartilhadas", () => {
@@ -308,18 +313,18 @@ describe("getStopTimetables", () => {
   });
   it("respeita o limite (1..20, padrão 5) e o filtro de rota", () => {
     const early = new Date("2026-12-09T03:00:00Z"); // 00:00
-    expect(getStopTimetables(feed, "B", 0, "9", early).nextDepartures).toHaveLength(4);
-    expect(getStopTimetables(feed, "B", 0, "9", early, 2).nextDepartures).toEqual(["05:05", "06:05"]);
-    expect(getStopTimetables(feed, "B", 0, "9", early, 0).nextDepartures).toHaveLength(4);
-    expect(getStopTimetables(feed, "B", 0, "9", early, 999).nextDepartures).toHaveLength(4);
+    expect(getStopTimetables(feed, "B", 0, "9", early).nextDepartures).toHaveLength(3);
+    expect(getStopTimetables(feed, "B", 0, "9", early, 2).nextDepartures).toEqual(["06:05", "08:06"]);
+    expect(getStopTimetables(feed, "B", 0, "9", early, 0).nextDepartures).toHaveLength(3);
+    expect(getStopTimetables(feed, "B", 0, "9", early, 999).nextDepartures).toHaveLength(3);
     expect(getStopTimetables(feed, "B", 0, "8", early).nextDepartures).toEqual(["12:30"]);
   });
   it("sem mais partidas hoje devolve lista vazia; parada inexistente → 404", () => {
     // 23:59 em Fortaleza: a parada D só tem 12:40, então não resta nada
     expect(getStopTimetables(feed, "D", 0, undefined, new Date("2026-12-10T02:59:00Z")).nextDepartures).toEqual([]);
-    // 08:00 em Fortaleza: em A (sentido 1) já passou 07:10, só resta a de 24:15
+    // 08:00 em Fortaleza: em B (sentido 1) já passou 07:05, só resta a de 24:05
     const morning = new Date("2026-12-09T11:00:00Z");
-    expect(getStopTimetables(feed, "A", 1, undefined, morning).nextDepartures).toEqual(["24:15"]);
+    expect(getStopTimetables(feed, "B", 1, undefined, morning).nextDepartures).toEqual(["24:05"]);
     fails(() => getStopTimetables(feed, "ZZ"), 404);
   });
 });

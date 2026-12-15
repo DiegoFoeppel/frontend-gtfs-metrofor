@@ -58,7 +58,7 @@ const LineInfo = ({ line, clearLine }: LineInfoProps) => {
     ? [
         ...new Set(
           (trips ?? [])
-            .flatMap((t) => t.stopTimes)
+            .flatMap((t) => t.stopTimes.slice(0, -1)) // o fim da viagem é só chegada
             .filter(
               (s) =>
                 s.stopId === activeStopId && toMinutes(s.departure) >= now,

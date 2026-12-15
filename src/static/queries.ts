@@ -277,7 +277,8 @@ type StopTimetablesResponse = { stop: Stop } & (
  * - sem `directionId`: grade completa por rota/sentido (`timetables`);
  * - com `directionId`: próximas partidas a partir de agora, em Fortaleza
  *   (`nextDepartures`, `next` de 1 a 20, padrão 5).
- * Nos dois casos só entram as viagens que rodam em `date` (padrão: hoje).
+ * Nos dois casos só entram as viagens que rodam em `date` (padrão: hoje), e só
+ * partidas: a parada final de cada viagem fica de fora.
  * `routeId` filtra paradas compartilhadas (ex.: Sobral, rotas 4 e 5).
  */
 export function getStopTimetables(
@@ -298,7 +299,8 @@ export function getStopTimetables(
   for (const trip of feed.trips) {
     if (routeId && trip.routeId !== routeId) continue;
     if (!tripRunsOn(feed, trip, date)) continue;
-    for (const [id, , departure] of trip.stopTimes) {
+    // a última parada da viagem é só chegada: não dá para embarcar ali
+    for (const [id, , departure] of trip.stopTimes.slice(0, -1)) {
       if (id === stopId) passes.push({ trip, departure });
     }
   }

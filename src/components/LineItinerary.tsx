@@ -88,6 +88,8 @@ export function LineItinerary({
                     <span>...</span>
                   ) : departuresError ? (
                     <span>Horários indisponíveis</span>
+                  ) : last ? (
+                    <span>Fim da linha neste sentido.</span>
                   ) : next ? (
                     <>
                       <p className='flex flex-wrap items-baseline gap-x-2'>
