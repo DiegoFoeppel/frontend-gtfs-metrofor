@@ -77,15 +77,6 @@ export function LineItinerary({
                 <span className={cn("text-base", terminal && "font-semibold")}>
                   {stop.stopName}
                 </span>
-                {active && stop.stopCode && (
-                  <span
-                    className='shrink-0 rounded border px-1.5 text-sm text-muted-foreground'
-                    title='Código da estação'
-                  >
-                    <span className='sr-only'>Código </span>
-                    {stop.stopCode}
-                  </span>
-                )}
               </span>
 
               {active && (

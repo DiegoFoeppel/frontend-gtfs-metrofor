@@ -7,8 +7,8 @@
 {"serviceId":"1","days":[true,true,true,true,true,true,true],"startDate":"2026-01-01","endDate":"2027-12-31"}
 ],
 "routes":[
-{"routeId":"4","agencyId":"1","cityId":"2","routeShortName":null,"routeLongName":"Vlt Sobral - Linha Norte","routeDesc":"Novo Recanto - Cohab III","routeType":0,"routeUrl":"https://www.ce.gov.br/metrofor/vlt-sobral/","routeColor":"547fc0","routeTextColor":"FFFFFF","stopCount":7},
-{"routeId":"5","agencyId":"1","cityId":"2","routeShortName":null,"routeLongName":"Vlt Sobral - Linha Sul","routeDesc":"Sumaré - Cohab II","routeType":0,"routeUrl":"https://www.ce.gov.br/metrofor/vlt-sobral/","routeColor":"db4535","routeTextColor":"FFFFFF","stopCount":6}
+{"routeId":"4","agencyId":"1","cityId":"2","routeShortName":null,"routeLongName":"VLT Sobral - Linha Norte","routeDesc":"Novo Recanto - Cohab III","routeType":0,"routeUrl":"https://www.ce.gov.br/metrofor/vlt-sobral/","routeColor":"547fc0","routeTextColor":"FFFFFF","stopCount":7},
+{"routeId":"5","agencyId":"1","cityId":"2","routeShortName":null,"routeLongName":"VLT Sobral - Linha Sul","routeDesc":"Sumaré - Cohab II","routeType":0,"routeUrl":"https://www.ce.gov.br/metrofor/vlt-sobral/","routeColor":"db4535","routeTextColor":"FFFFFF","stopCount":6}
 ],
 "stops":[
 {"stopId":"55","stopCode":"ABR","stopName":"Alto da Brasília","stopLat":-3.67761,"stopLon":-40.347467},

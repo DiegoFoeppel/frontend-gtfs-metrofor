@@ -16,24 +16,39 @@ export function LineDirections({ line }: { line: CompleteRoute }) {
   );
 }
 
+/** Etiqueta de texto (tipo de transporte, situação). */
+export function Tag({ children, className }: { children: React.ReactNode; className?: string }) {
+  return <span className={`font-medium ${className ?? ""}`}>{children}</span>;
+}
+
+/** Bolinha com a cor da linha, antes do nome. */
+export const LineDot = ({ color }: { color: string }) => (
+  <span
+    aria-hidden
+    className='mr-2 inline-block size-2.5 rounded-full'
+    style={{ backgroundColor: color }}
+  />
+);
+
 /** Etiqueta do tipo de veículo: Metrô ou VLT. */
 export function LineTypeBadge({ line, className }: { line: CompleteRoute; className?: string }) {
   return (
-    <span className={`rounded border px-1.5 font-medium ${className ?? ""}`}>
-      {line.properties.type ? "Metrô" : "VLT"}
-    </span>
+    <Tag className={className}>{line.properties.type ? "Metrô" : "VLT"}</Tag>
   );
 }
 
 /** Quantidade de estações (nada se o dado não existir). */
 export function LineStopCount({ line }: { line: CompleteRoute }) {
-  const { stopCount } = line.properties;
-  if (!stopCount) return null;
+  return <StopCount count={line.properties.stopCount} />;
+}
+
+export function StopCount({ count }: { count?: number }) {
+  if (!count) return null;
 
   return (
     <span className='flex items-center gap-1 whitespace-nowrap'>
       <MapPin className='size-3.5' aria-hidden />
-      {stopCount} estações
+      {count} {count === 1 ? "estação" : "estações"}
     </span>
   );
 }

@@ -10,7 +10,7 @@
 {"routeId":"3","agencyId":"1","cityId":"1","routeShortName":null,"routeLongName":"Linha Nordeste","routeDesc":"Parangaba - Mucuripe","routeType":0,"routeUrl":"https://www.ce.gov.br/metrofor/linhanordeste/","routeColor":"5b54a4","routeTextColor":"FFFFFF","stopCount":11},
 {"routeId":"2","agencyId":"1","cityId":"1","routeShortName":null,"routeLongName":"Linha Oeste","routeDesc":"Caucaia - Fortaleza","routeType":0,"routeUrl":"https://www.ce.gov.br/metrofor/linha-oeste/","routeColor":"a6ce39","routeTextColor":"FFFFFF","stopCount":10},
 {"routeId":"1","agencyId":"1","cityId":"1","routeShortName":null,"routeLongName":"Linha Sul","routeDesc":"Pacatuba/Maracanaú - Fortaleza","routeType":1,"routeUrl":"https://www.ce.gov.br/metrofor/linha-sul-5/","routeColor":"ed1c24","routeTextColor":"FFFFFF","stopCount":20},
-{"routeId":"7","agencyId":"1","cityId":"1","routeShortName":null,"routeLongName":"Vlt Aeroporto","routeDesc":"Expedicionários - Aeroporto","routeType":0,"routeUrl":"https://www.ce.gov.br/metrofor/","routeColor":"5b54a4","routeTextColor":"FFFFFF","stopCount":2}
+{"routeId":"7","agencyId":"1","cityId":"1","routeShortName":null,"routeLongName":"VLT Aeroporto","routeDesc":"Expedicionários - Aeroporto","routeType":0,"routeUrl":"https://www.ce.gov.br/metrofor/","routeColor":"5b54a4","routeTextColor":"FFFFFF","stopCount":2}
 ],
 "stops":[
 {"stopId":"65","stopCode":"AEP","stopName":"Aeroporto","stopLat":-3.78016386,"stopLon":-38.5415163},
