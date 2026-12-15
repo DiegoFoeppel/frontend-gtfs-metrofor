@@ -43,10 +43,16 @@ export function MapCamera({
     paddingRef.current = padding;
   }, [padding]);
 
+  // escolher uma estação ou linha de outra cidade pelo mapa troca a cidade: a escolha manda
+  const hasFocusRef = useRef(false);
+  useEffect(() => {
+    hasFocusRef.current = !!(stopCenter || lineCoords);
+  }, [stopCenter, lineCoords]);
+
   const cityLng = cityCenter?.[0];
   const cityLat = cityCenter?.[1];
   useEffect(() => {
-    if (!map || !isLoaded || cityLng == null || cityLat == null) return;
+    if (!map || !isLoaded || cityLng == null || cityLat == null || hasFocusRef.current) return;
     map.flyTo({
       center: [cityLng, cityLat],
       zoom: zoomForViewport(map, cityZoom, paddingRef.current),

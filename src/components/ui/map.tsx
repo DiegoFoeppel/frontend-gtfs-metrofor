@@ -21,6 +21,7 @@ import { createPortal } from "react-dom";
 import { X, Minus, Plus, Locate, Maximize, Loader2 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { stationAt } from "@/lib/stationLayer";
 
 type MapLibreModule = typeof MapLibreGL;
 
@@ -1560,8 +1561,8 @@ function MapRoute({
   useEffect(() => {
     if (!isLoaded || !map || !interactive) return;
 
-    const handleClick = () => {
-      onClick?.();
+    const handleClick = (e: MapLibreGL.MapMouseEvent) => {
+      if (!stationAt(map, e.point)) onClick?.();
     };
     const handleMouseEnter = () => {
       map.getCanvas().style.cursor = "pointer";

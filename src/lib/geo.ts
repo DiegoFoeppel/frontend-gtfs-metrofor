@@ -38,3 +38,24 @@ export function nearestStop(
   return best;
 }
 
+
+/** Distância em metros do ponto ao trecho mais próximo. */
+export function distanceToPath([lon, lat]: [number, number], segments: [number, number][][]): number {
+  // plano local em metros: exato o bastante nessa escala
+  const kx = 111320 * Math.cos((lat * Math.PI) / 180);
+  const ky = 110540;
+  let best = Infinity;
+  for (const segment of segments) {
+    segment.forEach(([x2, y2], i) => {
+      const [x1, y1] = segment[i - 1] ?? [x2, y2];
+      const ax = (x1 - lon) * kx;
+      const ay = (y1 - lat) * ky;
+      const dx = (x2 - x1) * kx;
+      const dy = (y2 - y1) * ky;
+      const length = dx * dx + dy * dy;
+      const t = length ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / length)) : 0;
+      best = Math.min(best, Math.hypot(ax + t * dx, ay + t * dy));
+    });
+  }
+  return best;
+}

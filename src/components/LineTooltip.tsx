@@ -1,20 +1,22 @@
 import { useEffect, useState } from "react";
 import type { MapMouseEvent } from "maplibre-gl";
 import { MapPopup, useMap } from "@/components/ui/map";
+import { stationAt } from "@/lib/stationLayer";
 
 /** Folga em px ao redor do cursor: pega linhas que correm juntas no mesmo trecho. */
 const TOLERANCE = 4;
 
-type Hover = { lng: number; lat: number; layerIds: string[] };
+type Hover = { lng: number; lat: number; station?: string; lines: { name: string; color: string }[] };
 
 export type HoverLine = { layerId: string; name: string; color: string };
 
 /**
- * Nome das linhas sob o cursor, como o tooltip das estações. Um só para o mapa inteiro,
+ * Nome da estação ou das linhas sob o cursor. Um só para o mapa inteiro,
  * porque há trechos com mais de uma linha. Não existe em telas de toque.
- * `layerId` é `route-layer-<id do MapRoute>`; `lines` precisa ser memorizado.
+ * `lines` são as camadas de uma linha só (`route-layer-<id do MapRoute>`) e `featureLayers` as que
+ * têm várias, com `name` e `color` em cada feição. Os dois precisam ser memorizados.
  */
-export function LineTooltip({ lines }: { lines: HoverLine[] }) {
+export function LineTooltip({ lines, featureLayers }: { lines: HoverLine[]; featureLayers: string[] }) {
   const { map, isLoaded } = useMap();
   const [hover, setHover] = useState<Hover | null>(null);
 
@@ -23,12 +25,20 @@ export function LineTooltip({ lines }: { lines: HoverLine[] }) {
 
     const hide = () => setHover(null);
     const show = (e: MapMouseEvent) => {
-      // sobre o marcador de uma estação, quem aparece é o tooltip dela
       if (e.originalEvent.target !== map.getCanvas()) return hide();
 
-      const layers = lines.map((l) => l.layerId).filter((id) => map.getLayer(id));
+      // sobre uma estação, o nome dela vale mais que o das linhas
+      const station = stationAt(map, e.point);
+      if (station) {
+        const [lng, lat] = station.position;
+        return setHover({ lng, lat, station: station.name, lines: [] });
+      }
+
+      const byLayer = new Map(lines.map((l) => [l.layerId, l]));
+      const layers = [...byLayer.keys(), ...featureLayers].filter((id) => map.getLayer(id));
       const { x, y } = e.point;
-      const found = new Set(
+      // uma linha com vários trechos aparece uma vez só
+      const found = new Map(
         map
           .queryRenderedFeatures(
             [
@@ -37,9 +47,10 @@ export function LineTooltip({ lines }: { lines: HoverLine[] }) {
             ],
             { layers },
           )
-          .map((f) => f.layer.id),
+          .map((f) => byLayer.get(f.layer.id) ?? (f.properties as { name: string; color: string }))
+          .map(({ name, color }) => [`${name}|${color}`, { name, color }]),
       );
-      setHover(found.size ? { ...e.lngLat, layerIds: [...found] } : null);
+      setHover(found.size ? { ...e.lngLat, lines: [...found.values()] } : null);
     };
 
     map.on("mousemove", show);
@@ -48,16 +59,9 @@ export function LineTooltip({ lines }: { lines: HoverLine[] }) {
       map.off("mousemove", show);
       map.off("mouseout", hide);
     };
-  }, [map, isLoaded, lines]);
+  }, [map, isLoaded, lines, featureLayers]);
 
   if (!hover) return null;
-
-  // uma linha com vários trechos aparece uma vez só
-  const names = new Map(
-    lines
-      .filter((l) => hover.layerIds.includes(l.layerId))
-      .map((l) => [`${l.name}|${l.color}`, l]),
-  );
 
   return (
     <MapPopup
@@ -66,8 +70,9 @@ export function LineTooltip({ lines }: { lines: HoverLine[] }) {
       closeOnClick={false}
       className='pointer-events-none max-w-none border-0 bg-foreground px-2 py-1 text-xs text-background'
     >
-      {[...names].map(([key, line]) => (
-        <p key={key} className='flex items-center gap-1.5 whitespace-nowrap'>
+      {hover.station && <p className='whitespace-nowrap'>Estação {hover.station}</p>}
+      {hover.lines.map((line) => (
+        <p key={`${line.name}|${line.color}`} className='flex items-center gap-1.5 whitespace-nowrap'>
           <span
             aria-hidden
             className='size-2 shrink-0 rounded-full'
