@@ -1,4 +1,3 @@
-import { useId } from "react";
 import { addDays, formatDateLabel, todayISO } from "@/lib/time";
 import {
   Select,
@@ -16,10 +15,12 @@ type Props = {
   onChange: (date: string) => void;
 };
 
+/** "Hoje · 15/12", "Qui · 17/12": curto para caber ao lado do sentido. */
 function label(iso: string, today: string) {
-  if (iso === today) return `Hoje · ${formatDateLabel(iso)}`;
-  if (iso === addDays(today, 1)) return `Amanhã · ${formatDateLabel(iso)}`;
-  return formatDateLabel(iso);
+  const [weekday, date] = formatDateLabel(iso).split(", ");
+  if (iso === today) return `Hoje · ${date}`;
+  if (iso === addDays(today, 1)) return `Amanhã · ${date}`;
+  return `${weekday.slice(0, 3)} · ${date}`;
 }
 
 /** Escolhe o dia da consulta: hoje e os próximos 5 dias. */
@@ -31,16 +32,8 @@ export function DateSelector({ date, onChange }: Props) {
   // Se a meia-noite passou com um dia já escolhido, ele continua na lista.
   if (!options.includes(date)) options.unshift(date);
 
-  const labelId = useId();
-
   return (
-    <div className='shrink-0 space-y-1.5'>
-      <span
-        id={labelId}
-        className='block text-sm font-medium text-muted-foreground'
-      >
-        Alterar data
-      </span>
+    <div className='min-w-0 shrink-0'>
     <Select
       items={options.map((d) => ({ label: label(d, today), value: d }))}
       value={date}
@@ -48,7 +41,7 @@ export function DateSelector({ date, onChange }: Props) {
     >
       <SelectTrigger
         className='w-full capitalize'
-        aria-labelledby={labelId}
+        aria-label='Alterar data'
       >
         <SelectValue />
       </SelectTrigger>

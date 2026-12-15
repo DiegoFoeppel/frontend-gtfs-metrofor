@@ -134,49 +134,40 @@ const LineInfo = ({ line, clearLine }: LineInfoProps) => {
   const directions = data?.directions ?? [];
 
   return (
-    <div className='flex min-h-0 flex-1 flex-col'>
+    <div className='flex min-h-0 flex-1 flex-col gap-4'>
       {header}
 
-      <div className='my-3'>
+      <div className='grid shrink-0 grid-cols-[auto_1fr] gap-2'>
         <DateSelector
           date={service.date}
           onChange={service.setDate}
         />
+
+        {directions.length > 0 && (
+          <SelectDemo
+            direction={direction}
+            onValueChange={handleDirectionChange}
+            directions={directions}
+          />
+        )}
       </div>
 
-      {directions.length > 0 && (
-        <SelectDemo
-          direction={direction}
-          onValueChange={handleDirectionChange}
-          directions={directions}
-        />
-      )}
-
       {notices.map((text) => (
-        <div key={text} className="mb-3">
-          <NoticeBox>{text}</NoticeBox>
-        </div>
+        <NoticeBox key={text}>{text}</NoticeBox>
       ))}
 
       <TravelTime
-
         key={direction}
-
         routeId={line.properties.routeId}
-
         direction={direction}
-
         stops={stops}
-
         date={service.date}
-
       />
 
-
       {trains && (
-        <p className='mb-1 text-sm text-muted-foreground'>
+        <p className='text-sm text-muted-foreground'>
           {trains.length > 0
-            ? "Posição dos trens estimada pelos horários, não é em tempo real."
+            ? "Posição dos trens estimada pelos horários."
             : "Nenhum trem em viagem neste sentido agora."}
         </p>
       )}

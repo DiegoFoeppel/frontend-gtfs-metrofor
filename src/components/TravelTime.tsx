@@ -47,7 +47,7 @@ export function TravelTime({ routeId, direction, stops, date }: Props) {
     list.map((s) => ({ label: s.stopName, value: s.stopId }));
 
   return (
-    <Collapsible className='mb-3 shrink-0'>
+    <Collapsible className='shrink-0'>
       <CollapsibleTrigger className='group flex w-full cursor-pointer items-center justify-between rounded-md px-1 py-1.5 text-sm text-muted-foreground hover:bg-muted'>
         <span className='flex items-center gap-1.5'>
           <Clock className='size-4' />

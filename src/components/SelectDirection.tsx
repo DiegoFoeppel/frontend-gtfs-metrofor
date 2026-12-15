@@ -17,19 +17,13 @@ export function SelectDemo({
   const dir = directions.find((d) => d.id === direction);
 
   return (
-    <div className='my-3 space-y-1.5'>
-      <span
-        id='direction-label'
-        className='block text-sm font-medium text-muted-foreground'
-      >
-        Escolher sentido
-      </span>
+    <div className='min-w-0 shrink-0'>
     <Select
       items={directions.map((d) => ({ label: `Sentido ${d.label}`, value: d.id }))}
       value={direction}
       onValueChange={(value) => onValueChange(String(value))}
     >
-      <SelectTrigger className='w-full' aria-labelledby='direction-label'>
+      <SelectTrigger className='w-full' aria-label='Escolher sentido'>
         <SelectValue>Sentido {dir?.label ?? ""}</SelectValue>
       </SelectTrigger>
       <SelectContent>
