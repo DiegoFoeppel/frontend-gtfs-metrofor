@@ -4,6 +4,9 @@ import { getCity } from "@/config/cities";
 import { useStops } from "@/hooks/stops";
 import { useCompleteRoutes } from "@/hooks/use-lines";
 import { useCidadeParam } from "@/hooks/useCidadeParams";
+import { useItdpView } from "@/hooks/useItdpView";
+import { ItdpLayers } from "./ItdpLayers";
+import type { AnyCity } from "./CitySelect";
 import { useIsMobile } from "@/hooks/use-mobile";
 import type { CameraPadding, CompleteRoute, Stop } from "@/types";
 import AppSidebar from "./AppSidebar";
@@ -31,7 +34,8 @@ export function MapExample() {
   const [isOpen, setIsOpen] = useState(true);
   const isMobile = useIsMobile();
 
-  const { cidade, center, zoom, setCidade } = useCidadeParam();
+  const { cidade, itdpCidade, center, zoom, setCidade } = useCidadeParam();
+  const itdp = useItdpView(itdpCidade);
 
   const {
     data: stops = [],
@@ -94,7 +98,8 @@ export function MapExample() {
     setIsOpen(true);
   };
 
-  const changeCity = (city: typeof cidade) => {
+  const changeCity = (city: AnyCity) => {
+    itdp.clear();
     setSelectedLine(null);
     setSelectedStop(null);
     setCidade(city);
@@ -105,7 +110,8 @@ export function MapExample() {
   return (
     <div className='relative h-dvh w-full overflow-hidden'>
       <Map center={[...center]} zoom={zoom}>
-        {routes.length > 0 && (
+        {itdpCidade && <ItdpLayers view={itdp} />}
+        {!itdpCidade && routes.length > 0 && (
           <RouteExample
             routes={routes}
             stops={stops}
@@ -116,16 +122,17 @@ export function MapExample() {
           />
         )}
         <MapCamera
-          cityCenter={cityView.center as unknown as [number, number]}
+          cityCenter={itdpCidade ? null : (cityView.center as unknown as [number, number])}
           cityZoom={cityView.zoom}
-          stopCenter={stopCenter}
-          lineCoords={lineCoords}
+          stopCenter={itdpCidade ? (itdp.station?.position ?? null) : stopCenter}
+          lineCoords={itdpCidade ? (itdp.station ? null : itdp.focus) : lineCoords}
           padding={padding}
         />
       </Map>
 
       <AppSidebar
         city={cidade}
+        itdp={itdpCidade ? { cityId: itdpCidade, view: itdp } : null}
         onCityChange={changeCity}
         onSelectRoute={selectLine}
         onSelectStop={selectStop}

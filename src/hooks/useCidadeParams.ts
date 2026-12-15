@@ -1,4 +1,6 @@
-import { DEFAULT_CITY, getCity, isAvailableCity, type City } from "@/config/cities";
+import { DEFAULT_CITY, getCity, isAvailableCity } from "@/config/cities";
+import { isItdpCity } from "@/config/itdpCities";
+import type { AnyCity } from "@/components/CitySelect";
 import { useSearchParams } from "react-router";
 
 export function useCidadeParam() {
@@ -7,10 +9,12 @@ export function useCidadeParam() {
 
   // Se não houver parâmetro ou for inválido, faz fallback seguro para a cidade padrão
   const cidade = isAvailableCity(rawCidade) ? rawCidade : DEFAULT_CITY;
+  // cidade sem GTFS: tem tela própria, e `cidade` fica na padrão
+  const itdpCidade = isItdpCity(rawCidade) ? rawCidade : null;
 
   const { center, zoom } = getCity(cidade);
 
-  const setCidade = (novaCidade: City) => {
+  const setCidade = (novaCidade: AnyCity) => {
     setSearchParams(
       (prev) => {
         prev.set("cidade", novaCidade);
@@ -20,5 +24,5 @@ export function useCidadeParam() {
     );
   };
 
-  return { cidade, center, zoom, setCidade };
+  return { cidade, itdpCidade, center, zoom, setCidade };
 }

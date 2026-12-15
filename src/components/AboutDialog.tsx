@@ -116,6 +116,14 @@ export default function AboutDialog() {
                 </li>
               )}
               <li>
+                Cidades sem horários: linhas e estações do mapa de transporte de média e alta
+                capacidade do{" "}
+                <ExternalLinkText href='https://itdpbrasil.org/infografico-transporte-de-media-e-alta-capacidade/'>
+                  ITDP Brasil
+                </ExternalLinkText>{" "}
+                (MobiliDADOS 2025), adaptado.
+              </li>
+              <li>
                 Mapa base: OpenFreeMap © OpenMapTiles, dados do OpenStreetMap.
               </li>
             </ul>

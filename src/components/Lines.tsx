@@ -4,6 +4,7 @@ import {
   MarkerTooltip,
   MapRoute,
 } from "@/components/ui/map";
+import { useMemo } from "react";
 import { TramPin } from "./TramPin";
 import { LineTooltip } from "./LineTooltip";
 import type { CompleteRoute, Stop } from "@/types";
@@ -27,6 +28,15 @@ export function RouteExample({
   activeStopId,
 }: Props) {
   const activeStop = stops.find((s) => s.stopId === activeStopId);
+  const hoverLines = useMemo(
+    () =>
+      routes.map((r) => ({
+        layerId: `route-layer-${r.properties.routeId}`,
+        name: r.properties.name,
+        color: r.properties.color,
+      })),
+    [routes],
+  );
 
   return (
     <>
@@ -48,7 +58,7 @@ export function RouteExample({
         );
       })}
 
-      <LineTooltip routes={routes} />
+      <LineTooltip lines={hoverLines} />
 
       {stops
         .filter((s) => s.stopId !== activeStopId)

@@ -4,7 +4,8 @@ import { useMap } from "./ui/map";
 import type { CameraPadding } from "@/types";
 
 type Props = {
-  cityCenter: [number, number];
+  /** `null`: quem enquadra a cidade é `lineCoords`. */
+  cityCenter: [number, number] | null;
   cityZoom: number;
   stopCenter: [number, number] | null;
   lineCoords: [number, number][] | null;
@@ -42,9 +43,10 @@ export function MapCamera({
     paddingRef.current = padding;
   }, [padding]);
 
-  const [cityLng, cityLat] = cityCenter;
+  const cityLng = cityCenter?.[0];
+  const cityLat = cityCenter?.[1];
   useEffect(() => {
-    if (!map || !isLoaded) return;
+    if (!map || !isLoaded || cityLng == null || cityLat == null) return;
     map.flyTo({
       center: [cityLng, cityLat],
       zoom: zoomForViewport(map, cityZoom, paddingRef.current),

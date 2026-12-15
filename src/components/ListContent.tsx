@@ -2,16 +2,8 @@ import { useMemo, useState } from "react";
 import { LocateFixed } from "lucide-react";
 import { Button } from "./ui/button";
 import { useNearestStop } from "@/hooks/useNearestStop";
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectLabel,
-  SelectTrigger,
-  SelectValue,
-} from "./ui/select";
-import { availableCities, getCity } from "@/config/cities";
+import { CitySelect, type AnyCity } from "./CitySelect";
+import { getCity } from "@/config/cities";
 import {
   Command,
   CommandEmpty,
@@ -36,7 +28,7 @@ type Props = {
   stops: Stop[];
   onSelectRoute: (line: CompleteRoute) => void;
   onSelectStop: (stop: Stop) => void;
-  onCityChange: (city: City) => void;
+  onCityChange: (city: AnyCity) => void;
 };
 
 const ListContent = ({
@@ -51,7 +43,6 @@ const ListContent = ({
   const { locate, isLocating, error: locationError } = useNearestStop(stops);
   const q = normalize(query.trim());
 
-  const cities = availableCities();
   const { cityId } = getCity(city);
 
   // Só mostra as linhas da cidade selecionada (antes eram listadas desabilitadas).
@@ -81,33 +72,7 @@ const ListContent = ({
 
   return (
     <>
-      <div className='space-y-1.5'>
-        <span
-          id='city-label'
-          className='block text-sm font-medium text-muted-foreground'
-        >
-          Escolher cidade
-        </span>
-        <Select
-          items={cities}
-          value={city}
-          onValueChange={(v) => v && onCityChange(v as City)}
-        >
-          <SelectTrigger className='w-full' aria-labelledby='city-label'>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectGroup>
-              <SelectLabel>Cidade</SelectLabel>
-              {cities.map((item) => (
-                <SelectItem key={item.value} value={item.value}>
-                  {item.label}
-                </SelectItem>
-              ))}
-            </SelectGroup>
-          </SelectContent>
-        </Select>
-      </div>
+      <CitySelect value={city} onChange={onCityChange} />
 
       <div className='space-y-1'>
         <Button

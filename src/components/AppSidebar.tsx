@@ -4,6 +4,10 @@ import { cn } from "cn";
 import { StopContent } from "./StationInfo";
 import LineInfo from "./LineInfo";
 import ListContent from "./ListContent";
+import { ItdpPanel } from "./ItdpPanel";
+import type { AnyCity } from "./CitySelect";
+import type { ItdpCityId } from "@/config/itdpCities";
+import type { ItdpView } from "@/hooks/useItdpView";
 import { Button } from "./ui/button";
 import { Drawer, DrawerContent, DrawerTitle } from "./ui/drawer";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -11,7 +15,9 @@ import type { City, CompleteRoute, Stop } from "@/types";
 
 type Props = {
   city: City;
-  onCityChange: (city: City) => void;
+  onCityChange: (city: AnyCity) => void;
+  /** Preenchido quando a cidade escolhida não tem GTFS. */
+  itdp: { cityId: ItdpCityId; view: ItdpView } | null;
   routes: CompleteRoute[];
   stops: Stop[];
   open: boolean;
@@ -41,7 +47,14 @@ const AppSidebar = ({ open, onOpenChange, ...content }: Props) => {
     setSnap(open ? (snap === PEEK ? HALF : snap) : PEEK);
   }
 
-  const body: ReactNode = content.stop ? (
+  const body: ReactNode = content.itdp ? (
+    <ItdpPanel
+      key={content.itdp.cityId}
+      cityId={content.itdp.cityId}
+      view={content.itdp.view}
+      onCityChange={content.onCityChange}
+    />
+  ) : content.stop ? (
     <StopContent stop={content.stop} clearStop={content.clearStop} />
   ) : content.line ? (
     <LineInfo line={content.line} clearLine={content.clearLine} />

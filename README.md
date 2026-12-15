@@ -50,7 +50,7 @@ entram no build, então mudar o valor exige um novo deploy. O `vercel.json` só 
   [Creative Commons Attribution (CC BY)](https://opendefinition.org/licenses/cc-by/).
   Os JSON em `public/data/` são derivados dele (com correções e dados de referência), então a
   atribuição continua valendo.
-- `public/data/itdp.json` (cidades sem GTFS, ainda sem tela no app): mapa de transporte de média
+- `public/data/itdp.json` (cidades sem GTFS: só linhas e estações): mapa de transporte de média
   e alta capacidade do ITDP Brasil (MobiliDADOS 2025).
 - Mapa base: © OpenStreetMap contributors, via OpenFreeMap e OpenMapTiles.
 - Os JSON são gerados pelo repositório do backend (`npm run export:static-json`). Detalhes do
