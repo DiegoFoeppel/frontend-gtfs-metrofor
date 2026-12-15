@@ -70,7 +70,8 @@ export default function AboutDialog() {
           <DialogHeader>
             <DialogTitle>Sobre e fontes</DialogTitle>
             <DialogDescription>
-              Projeto independente, sem vínculo com o Metrofor, a CBTU nem com qualquer governo.
+              Trens BR é um projeto independente, sem vínculo com o Metrofor, a CBTU nem com qualquer
+              governo.
             </DialogDescription>
           </DialogHeader>
 
