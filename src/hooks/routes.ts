@@ -23,7 +23,8 @@ export const useStopsByRouteId = (routeId: string, direction: number) => {
  * Linhas que passam na estação, em qualquer dia (a grade só traz as que rodam na data).
  * Usa as paradas de cada linha da cidade, nos dois sentidos.
  */
-export const useStopRoutes = (stopId: string, cityId: string): Route[] => {
+export const useStopRoutes = (stopId: string | string[], cityId: string): Route[] => {
+  const ids = [stopId].flat();
   const { data } = useRoutes();
   const routes = ((data ?? []) as Route[]).filter((r) => r.cityId === cityId);
   const results = useQueries({
@@ -37,7 +38,7 @@ export const useStopRoutes = (stopId: string, cityId: string): Route[] => {
   });
   return routes.filter((_, i) =>
     [results[2 * i], results[2 * i + 1]].some((result) =>
-      (result?.data?.stops as { stopId: string }[] | undefined)?.some((s) => s.stopId === stopId),
+      (result?.data?.stops as { stopId: string }[] | undefined)?.some((s) => ids.includes(s.stopId)),
     ),
   );
 };

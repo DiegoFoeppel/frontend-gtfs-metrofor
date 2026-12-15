@@ -63,16 +63,22 @@ describe("StopContent", () => {
     // próximo do sentido 0: 12:10, em 10 min
     expect(screen.getAllByText("12:10").length).toBeGreaterThan(0);
     expect(screen.getByText(/em 10 min/)).toBeInTheDocument();
+    expect(screen.getByText("Depois 12:30")).toBeInTheDocument();
     // sentido 1 não tem mais partidas
     expect(screen.getByText("Sem mais partidas hoje")).toBeInTheDocument();
   });
 
-  it("mostra a grade do dia aberta por padrão", () => {
-    useStopsTimetables.mockReturnValue(ready({ timetables }));
+  it("começa com a grade recolhida, mostrando os horários seguintes", async () => {
+    vi.useRealTimers();
+    useStopsTimetables.mockReturnValue(
+      ready({ timetables: [{ ...timetables[0], horarios: ["23:57", "23:58", "23:59"] }] }),
+    );
     render(<StopContent stop={stop} clearStop={() => {}} />);
+    const grade = screen.getByRole("button", { name: "Grade do dia" });
 
-    expect(screen.getByText("11:50")).toBeVisible();
-    expect(screen.getByText("12:30")).toBeVisible();
+    expect(grade).toHaveAttribute("aria-expanded", "false");
+    await userEvent.click(grade);
+    expect(grade).toHaveAttribute("aria-expanded", "true");
   });
 
   it("com uma linha só, mostra o nome dela no topo, mesmo sem horários no dia", () => {
@@ -99,19 +105,6 @@ describe("StopContent", () => {
     expect(screen.getByText("Linha A")).toBeInTheDocument();
     expect(screen.getByText("Linha B")).toBeInTheDocument();
     expect(screen.getAllByText(/qualquer uma\s+serve/)).toHaveLength(1);
-  });
-
-  it("recolhe e mostra todas as grades de uma vez", async () => {
-    vi.useRealTimers();
-    useStopsTimetables.mockReturnValue(ready({ timetables }));
-    render(<StopContent stop={stop} clearStop={() => {}} />);
-    const grades = () => screen.getAllByRole("button", { name: "Grade do dia" });
-
-    await userEvent.click(screen.getByRole("button", { name: "Recolher todas as grades" }));
-    for (const g of grades()) expect(g).toHaveAttribute("aria-expanded", "false");
-
-    await userEvent.click(screen.getByRole("button", { name: "Mostrar todas as grades" }));
-    for (const g of grades()) expect(g).toHaveAttribute("aria-expanded", "true");
   });
 
   it("avisa que não há operação aos domingos", () => {

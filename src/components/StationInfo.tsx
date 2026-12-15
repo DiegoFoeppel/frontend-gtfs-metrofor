@@ -1,7 +1,8 @@
-import { ChevronDown, ChevronsDownUp, ChevronsUpDown, Clock, Info, TramFrontIcon } from "lucide-react";
+import { ChevronDown, Clock, Info, TramFrontIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PanelHeader } from "./PanelHeader";
 import { useStopRoutes } from "@/hooks/routes";
+import { LineDot } from "./LineSummary";
 import { useStopsTimetables } from "@/hooks/stops";
 import { useDelayedLoading } from "@/hooks/useDelayedLoading";
 import type { Stop, StopTimetables, Timetable } from "@/types";
@@ -23,18 +24,9 @@ import { FullScreenLoader } from "./Loading";
 
 type Props = { stop: Stop; clearStop: () => void };
 
-/** Bolinha com a cor da linha, antes do nome. */
-const LineDot = ({ color }: { color: string }) => (
-  <span
-    aria-hidden
-    className='mr-2 inline-block size-2.5 rounded-full'
-    style={{ backgroundColor: `#${color}` }}
-  />
-);
-
 export const StopContent = ({ stop, clearStop }: Props) => {
   const service = useServiceDate();
-  const query = useStopsTimetables(stop.stopId, undefined, undefined, service.date);
+  const query = useStopsTimetables(stop.stopIds ?? stop.stopId, undefined, undefined, service.date);
   const { isLoading, isError, error, refetch } = query;
   const data = query.data as StopTimetables | undefined;
   const showLoader = useDelayedLoading(isLoading, 200);
@@ -42,7 +34,7 @@ export const StopContent = ({ stop, clearStop }: Props) => {
   const timetables = data?.timetables ?? [];
 
   const city = cityOfStop(stop);
-  const lines = useStopRoutes(stop.stopId, getCity(city).cityId);
+  const lines = useStopRoutes(stop.stopIds ?? stop.stopId, getCity(city).cityId);
   const routeById = new Map(lines.map((r) => [r.routeId, r]));
 
   // Com mais de uma linha na estação, cada grade diz de qual é (senão "Sentido X" se repete)
@@ -55,15 +47,14 @@ export const StopContent = ({ stop, clearStop }: Props) => {
     (a, b) => sentidos.indexOf(a.sentido) - sentidos.indexOf(b.sentido),
   );
 
-  // grades recolhidas pelo usuário (todas abrem por padrão)
-  const [closed, setClosed] = useState<ReadonlySet<string>>(new Set());
+  // grades que o usuário abriu (começam recolhidas: os próximos horários já aparecem)
+  const [opened, setOpened] = useState<ReadonlySet<string>>(new Set());
   const keyOf = (t: Timetable) => `${stop.stopId}-${t.routeId}-${t.directionId}-${t.sentido}`;
-  const allClosed = groups.every((t) => closed.has(keyOf(t)));
   const setOpen = (key: string, open: boolean) =>
-    setClosed((previous) => {
+    setOpened((previous) => {
       const updated = new Set(previous);
-      if (open) updated.delete(key);
-      else updated.add(key);
+      if (open) updated.add(key);
+      else updated.delete(key);
       return updated;
     });
 
@@ -78,7 +69,7 @@ export const StopContent = ({ stop, clearStop }: Props) => {
         // estação de uma linha só: diz qual é aqui; com várias, cada grade diz a sua
         lines.length === 1 ? (
           <>
-            <LineDot color={lines[0].routeColor} />
+            <LineDot color={`#${lines[0].routeColor}`} />
             {lines[0].routeLongName}
           </>
         ) : (
@@ -127,19 +118,6 @@ export const StopContent = ({ stop, clearStop }: Props) => {
   } else {
     body = (
       <div className='min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-contain scrollbar-none'>
-        {groups.length > 1 && (
-          <div className='mb-3 flex justify-end'>
-            <Button
-              variant='ghost'
-              size='sm'
-              className='text-muted-foreground'
-              onClick={() => setClosed(allClosed ? new Set() : new Set(groups.map(keyOf)))}
-            >
-              {allClosed ? <ChevronsUpDown /> : <ChevronsDownUp />}
-              {allClosed ? "Mostrar todas as grades" : "Recolher todas as grades"}
-            </Button>
-          </div>
-        )}
         {groups.map((group, index) => {
           const key = keyOf(group);
           const route = routeById.get(group.routeId);
@@ -152,6 +130,9 @@ export const StopContent = ({ stop, clearStop }: Props) => {
             : first
               ? { time: first, inMinutes: 0 }
               : null;
+          const later = next
+            ? group.horarios.slice(group.horarios.indexOf(next.time) + 1).slice(0, 3)
+            : [];
           return (
             <Fragment key={key}>
               {shared && (
@@ -170,7 +151,7 @@ export const StopContent = ({ stop, clearStop }: Props) => {
                 </h3>
                 {severalLines && route && (
                   <p className='mt-1 text-sm text-muted-foreground'>
-                    <LineDot color={route.routeColor} />
+                    <LineDot color={`#${route.routeColor}`} />
                     {route.routeLongName}
                   </p>
                 )}
@@ -194,10 +175,16 @@ export const StopContent = ({ stop, clearStop }: Props) => {
                   )}
                 </p>
 
+                {later.length > 0 && (
+                  <p className='mt-1 pl-6 text-sm text-muted-foreground tabular-nums'>
+                    Depois {later.map((h) => h.slice(0, 5)).join(" · ")}
+                  </p>
+                )}
+
                 <Collapsible
-                  open={!closed.has(key)}
+                  open={opened.has(key)}
                   onOpenChange={(open) => setOpen(key, open)}
-                  className='mt-4'
+                  className='mt-2'
                 >
                   <CollapsibleTrigger className='group flex w-full cursor-pointer items-center justify-between rounded-md px-1 py-1.5 text-sm text-muted-foreground hover:bg-muted'>
                     Grade do dia

@@ -4,6 +4,8 @@ export type Stop = {
   stopName: string;
   stopLat: number;
   stopLon: number;
+  /** Só na baldeação: todas as paradas do feed reunidas nesta estação. */
+  stopIds?: string[];
 };
 
 export type Line = {
